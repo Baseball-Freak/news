@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/11/29</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001794.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】藤川監督がOB会で裏話　苦しい夏場に智弁和歌山の快挙「中谷さんが勝ったからうちも」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001879.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】岡田顧問　オール早慶戦の始球式で打席に「神宮狭いな。そりゃようホームラン出るわな」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-CZKZCCWKMJLMFDBZBZHYZ7R7OU/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】〝甲子園生みの親〟ひ孫がプレー！　早大・野田俊輔が「オール早慶戦」出場</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261129s00001173026000c.html" target="_blank" rel="nofollow">【スポニチ】【内田雅也の追球】甲子園設計者のひ孫!</a></li>
+<li class="news-icon news-fct"><a href="https://full-count.jp/2026/11/29/post2051683/" target="_blank" rel="nofollow">【Full-count】どうする佐藤輝明の“穴”「72.2％」　阪神打線にゼロの現状…カギ握る新加入男</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261128-OHT1T51352.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】明大・榊原七斗が開幕スタメン誓う「『外野は榊原だ』と言ってもらえるように」ドラフト１位の新クインテット形成へ…最高条件で仮契約</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261128-OHT1T51176.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ロッテからＦＡ行使の小島和哉獲得も濃厚　愛着の背番号１４を用意　中川圭太＆上林誠知に続いてトリプル補強でリーグ３連覇だ</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001891.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】岡田顧問が始球式で豪快フルスイング「ノーバンで…」久々のWASEDAユニホーム姿</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001277.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】主なドラ１野手の１年目　新人王は３人　21年佐藤は新人左打者で歴代最多24本塁打</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001915.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】高橋遥人がOB会で敢闘賞受賞　OB江夏豊さんに「偉大すぎて…同じ球団で本当に光栄」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001976.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】岡田顧問の思い…佐藤輝明に「すごいやつは戻ってこない」コミッショナーにもルール提案</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001823.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】FAのオリックス中川圭太と契約合意　藤川監督「待っていた選手…いい準備ができる」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001940.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】工藤泰成がOB会で敢闘賞受賞「光栄…これからもいただけるように」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611280001584.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】外野競争に勝つ！ドラ１榊原七斗が仮契約「開幕スタメン」新ドラ１クインテット結成だ</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-SGTDNN36CJJE5H7AUYOHKXNE4M/" target="_blank" rel="nofollow">【サンスポ】阪神FA補強第2弾　オリックスからFAの中川圭太、虎と合意　4年総額10億円規模、藤川球児監督の直ラブコール実った</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-2RZHHLGHB5MRPBAWHQEG4KECME/" target="_blank" rel="nofollow">【サンスポ】阪神D1位・榊原七斗「宗山さんに追い付けるように頑張っていきたい」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-7FFV4EACG5JZ5HKJUU6Y3QYWJM/" target="_blank" rel="nofollow">【サンスポ】阪神・高橋、江夏豊さんと「同じ球団のユニホームに袖を通せたことは本当に光栄」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-B5NH5BYMKZKBBGVT44JMV46AMY/" target="_blank" rel="nofollow">【サンスポ】【虎将トーク】阪神・藤川監督、OB会総会で球団史上初のセ・リーグ連覇を報告「みな家族みたいなもの」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261129-BJLGVPERSJPZNPNTDV6MBOEXIE/" target="_blank" rel="nofollow">【サンスポ】阪神D1位・榊原七斗、ルーキーイヤーの目標は打率3割超え「こだわっていきたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001173390000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・工藤泰成　「よく頑張った”と声をかけてもらいました」掛布雅之OB会長から敢闘賞に選出</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001089400000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・岡田彰布顧問　カブス入団の佐藤輝明にUターン禁止令「一番凄いのは日本に戻ってけえへんやつ」　</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001173414000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・藤川監督　球団OB会の壇上で決意新た「来シーズンも精いっぱい頑張りたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001173412000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高橋遥人　大先輩の江夏さんの1シーズン401奪三振に敬意「僕、9年間で500くらいなんで」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001173420000c.html" target="_blank" rel="nofollow">【スポニチ】中川圭太と契約合意した阪神・藤川監督「待っていた選手」と歓迎　交渉同席「愛されキャラになれ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/11/29/kiji/20261128s00001173416000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　名前にちなんだ“7つの誓い”　仮契約結び「やっと始まったなという気持ち」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084346.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督「江夏さんは時代を先取ったようなスーパーな投手でしたから」中川獲得「チームとして非常にいい相乗効果に」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084348.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ１榊原“七つの誓い”「厳しい競争の中で勝ちたい」“ドラ１クインテット”完成へ「開幕スタメン」目指す</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084354.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・掛布雅之ＯＢ会長　佐藤輝に“３０発指令”「絶対クリアして」テレビ観戦心待ち「寝不足になるかも」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084359.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　虎でも「愛される選手」に　ＦＡ中川の契約合意に笑顔「決めてくれたことに感謝」交渉時のやり取り明かす</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084365.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・岡田顧問「日本に戻ってけーへんやつが一番すごいやんか」「大谷とか絶対戻ってけーへんやろ」　カブス発表の佐藤輝に愛あるエール</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084373.shtml" target="_blank" rel="nofollow">【デイリースポーツ】元阪神オーナーで甲子園球場の設計者・野田誠三のひ孫、早大・野田俊輔が聖地でハツラツ「憧れの舞台だったのですごい楽しかった」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/11/29/0021084371.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・岡田顧問「打とうかなって思ったけど、まあええわ空振りでって」「球団に金が入るということは恩返しと思ってる部分ある」【一問一答】</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
