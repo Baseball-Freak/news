@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/01</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261130-OHT1T51267.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】球団史上初ＦＡトリプル補強実現も２８名プロテクトリスト作成の難題…小島和哉＆中川圭太は金銭・人的補償が必要なＢランク　同時２人流出の危機</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261130-OHT1T51265.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ドリス、セベリーノ、ルーカスの残留を発表　今年７月加入で２本塁打のガルシアは育成再契約へ</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611300001535.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】平田ヘッド一日署長で実感「これぐらいチームワークあったら勝てたかもと」／一問一答</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611300001606.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】森下翔太「日本はちょっと遅れている部分も」物言う副会長に　阪神選手会が新陣容発表</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611300001820.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】“先輩”藤川球児監督「シカゴピザは分厚いぞ」ユーモアたっぷりカブス佐藤輝明へエール</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202611300001901.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】藤川監督「あんまり高いところには住むなと」カブス入団の佐藤輝明へエール／一問一答</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261201-56VUISPUMFNNXIBM3MWON2ZDFQ/" target="_blank" rel="nofollow">【サンスポ】阪神・藤川球児監督、シカゴの後輩・佐藤輝明へ珍エール「シカゴピザは分厚いぞ」「あんまり高いところには住むな」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261201-5QV5ZUXIKFJG7ODOHAX5ERCXXM/" target="_blank" rel="nofollow">【サンスポ】FAの小島和哉、阪神移籍決断　ロッテに断り　4年総額10億円規模</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261201-6CAIGSIWFNMZXM2ESVZCQ4JHWE/" target="_blank" rel="nofollow">【サンスポ】ミキハウス・澤井英光専務取締役「いい夢を見させていただきました」　元新体操日本代表・鈴木歩佳さんが花束贈呈／ミキハウス・サンスポMVP表彰＆ファン交歓会</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261201-CDW2257JLZIG7KRSLQJERWNSEQ/" target="_blank" rel="nofollow">【サンスポ】阪神・高橋遥人、過去最多400人に誓った　来季「『あ、遥人めちゃくちゃ良くなってるやん！』みたいな感じで…」／ミキハウス・サンスポMVP表彰＆ファン交歓会</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261201-NVCOPHLVYFNMVEA455BVQWM6GU/" target="_blank" rel="nofollow">【サンスポ】【虎将トーク】シカゴの先輩、阪神・藤川監督がカブス入団決定の佐藤輝明にアドバイス「シカゴピザは〇〇〇ぞ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173372000c.html" target="_blank" rel="nofollow">【スポニチ】阪神へFA移籍の中川圭太「感謝の気持ちを伝えようと」　オリックス納会に参加し同僚からエールに感激</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173371000c.html" target="_blank" rel="nofollow">【スポニチ】阪神育成ドラ1・山下健信　ドラ6・越川海翔とのバッテリーに意欲！関大先輩と「一緒にトップレベルで」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173375000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・立石正広　来季チームを引っ張る存在に！　球団選手会役員に初選出「若いからこその見え方もある」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173368000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・平田ヘッド　来季日本一へ警察に学んだ“チームワーク”「藤川監督に伝えておきます」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173366000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・森下翔太　球団選手会の「物言う副会長」になる！現場の要望吸い上げ、チーム進化に汗流す覚悟</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173355000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・ドリス　来季39歳球団史上最年長助っ人の決意　3連覇へブルペン支える「ベストを尽くす」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261130s00001173359000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・ルーカス　減俸受け入れセベリーノとともに残留　嶌村球団本部長「まだ伸びしろある」</a></li>
+<li class="news-icon news-fct"><a href="https://full-count.jp/2026/12/01/post2052581/" target="_blank" rel="nofollow">【Full-count】佐藤輝明が「もう大好きよ」　左手に高級時計…射貫かれたシカゴ市民「まさに完璧」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090763.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・高橋遥人　デイリー制定「猛虎感動大賞」受賞「今年の成績に負けないような数字を」球速ＵＰ「意識しないといけないと思いマッスル」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090765.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・高橋遥人「もっとバッターの脅威になる球を」来季は防御率タイトルも「食らいついて」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090781.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　ＦＡ加入の中川圭太　オリックスの選手会納会に出席「『頑張れよ』と言ってもらえた」宗らとゴルフ楽しむ</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090779.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　ＦＡ加入の上林に「５１」用意　幼少期からイチロー氏に憧れソフトバンク、中日でも背負った番号</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090769.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　佐藤輝は「大丈夫」断言　カブス先輩として古巣情報「シカゴピザは分厚いぞと、ポップコーンはおいしいぞ」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090771.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・森下　来季選手会副会長に就任「積極的に意見を出せれば」続投の村上会長をサポートへ</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090773.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・立石　選手会役員２年目で抜てき「成長できるチャンス」「若いからこその見え方もあると思う。力になれたら」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/01/0021090775.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・平田ヘッド「野球もチームワークが大切」四條畷警察一日署長で訓示「新しい年を安心して迎えられるよう頑張っていただきたい」</a></li>
+<li class="news-icon news-fct"><a href="https://full-count.jp/2026/12/01/post2052534/" target="_blank" rel="nofollow">【Full-count】佐藤輝明、PCAに感謝「いて良かった」　“MVPデュオ”でNHL観戦…美女も同伴「ウエルカム」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/01/kiji/20261201s00001007038000c.html" target="_blank" rel="nofollow">【スポニチ】カブス入団の佐藤輝明　PCAといきなり日米MVPコンビ初共演！仲良くNHL観戦、早速“勝利の使者”に</a></li>
+<li class="news-icon news-fct"><a href="https://full-count.jp/2026/12/01/post2052531/" target="_blank" rel="nofollow">【Full-count】佐藤輝明、カブス入団会見「ハロー」「テルと呼んで」　6年総額191億円との報道…球団11人目の日本人選手</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
