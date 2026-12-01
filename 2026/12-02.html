@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/02</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261201-OHT1T51315.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】上林誠知がＦＡ入団会見でビックリ結婚発表「奥さんに一番相談しました。勝負してほしい、と」中日から３年総額４億円で移籍　藤川球児監督「ダブルの幸せですから」</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261201-OHT1T51304.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ＦＡ移籍の上林誠知が入団会見「バックアップ要員で来ていない」会見中にまさかの結婚発表「（サプライスに）なっちゃいましたね（笑）」…一問一答</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261129-OHT1T51267.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ＦＡ補強成功！藤川球児監督「３連覇を考えたときに化学反応を」上林誠知の加入に舌も滑らか「ご実家がやってる飲食店に行く約束もしました」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010001741.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】藤川監督「沖縄のステーキハウスに一緒に行こうか」上林誠知との意外な？縁明かす</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010001912.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】上林誠知「バックアップ要員」じゃない！俊足巧打に強肩で激戦必至の外野争い勝ち抜く</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010002135.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ２日体大・馬場拓海マウンドで「セ界最強の剣士」になる「目標160キロ。圧倒したい」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010001716.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】上林誠知のポジションは？藤川監督「今仕込んでいる」伏見寅威並みの「化学反応」に期待</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010001700.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】嶌村本部長「もうメジャーリーガー。似合ってるよな」佐藤輝明の今後のサポートも約束</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612010001545.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】工藤泰成一日署長で決意「日本人最速目指す」法定速度ないマウンドではスピード出しまくる</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261202-AX2VJ5ITZNLZHO2S3KIW6V6Y3Y/" target="_blank" rel="nofollow">【サンスポ】阪神D2位・馬場拓海が仮契約、目標は「新人王」好きなアニメ『俺だけレベルアップな件』の主人公のようにレベルアップ目指す</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261202-KQU7FMLO4FKFZMMIWRKR7K6OBY/" target="_blank" rel="nofollow">【サンスポ】阪神・藤川監督、上林は「甲子園で勝つ野球に大きくフィット」「新しい化学反応で一番に関わってくる選手」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261202-R5B6P26ANFOJJACT2UTDX4RDFA/" target="_blank" rel="nofollow">【サンスポ】【虎将トーク】阪神・藤川監督、FA加入上林に「森下の教育係をお願いします」「まだ教育係が必要です」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261202-SZDCJBQSJ5LX3LHLWORBXRYYDA/" target="_blank" rel="nofollow">【サンスポ】阪神・工藤泰成、マウンドでは「法定速度はない」目指すは日本人最速165キロ！甲子園警察署で一日署長…</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173446000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・工藤泰成　“スピード違反”宣言　マウンドは法定速度なし日本人最速165キロ超えに意欲</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173445000c.html" target="_blank" rel="nofollow">【スポニチ】【一問一答】上林誠知が阪神移籍決断の一番の要因明かす「熱意の部分。3連覇に向けて力を貸してほしいと」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173450000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ2・馬場拓海は「大のアニメ好き」　最速155キロ右腕の一番のお気に入りは…</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173439000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・上林誠知「開幕・左翼」へ虎視眈々　脇役に甘んじる気なし「バックアップ要員の感じできていない」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173455000c.html" target="_blank" rel="nofollow">【スポニチ】阪神　ロッテからFA、小島和哉との契約合意は2日に発表　4年総額10億円超の大型契約へ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173454000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・藤川監督が仰天オファー！FA移籍してきたばかりの上林に「森下の教育係を」　指揮官の本意は…</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173462000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・嶌村球団本部長　佐藤輝明の移籍譲渡金32億円の使い道問われ「入る、入らないにかかわらず…」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261202s00001173004000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神・藤川監督語録】入団会見での上林誠知のサプライズ結婚発表に「幸せにつなげてあげたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/02/kiji/20261201s00001173464000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・早川太貴　FA移籍してきた上林の背番号「51」に伴い「57」に　入団2年目で変更3度目</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094411.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ２馬場“俺だけレベルアップ計画”　最強系アニメ大好き「野球でも圧倒したい」今冬１６０キロ＆球質アップ目指す</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094403.shtml" target="_blank" rel="nofollow">【デイリースポーツ】上林誠知が阪神入団会見　左翼争い勝ち抜く　今季レギュラー不在「最後のピースに」　新妻から「勝負して」後押しで入団決断</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094405.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神ＦＡ移籍の上林「ファンの方は熱ければ熱いだけいい」「その声援を力に変えて頑張っていきたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094407.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　上林には森下の“指南役”期待「まだ教育係が必要」「これも縁ですから」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094409.shtml" target="_blank" rel="nofollow">【デイリースポーツ】「阪神・小島」２日にも誕生へ　背番号「１４」用意　中川＆上林と総額２５億円ＦＡ補強完了　ＦＡ選手３人同時獲得は球団初</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094414.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・工藤　日本投手最速１６５キロ超えへ意気込み　甲子園警察署で一日警察署長も「マウンドでは法定速度ない」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094416.shtml" target="_blank" rel="nofollow">【デイリースポーツ】【ドラフト選手特集・常深颯大（下）】大経大１年秋に味わった挫折…目の色変えてはい上がった</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/02/0021094418.shtml" target="_blank" rel="nofollow">【デイリースポーツ】上機嫌から一気に－江夏さんが“絶縁状態”だった野村克也監督との対談【江夏豊さん歴代番記者悼む】</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
