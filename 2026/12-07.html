@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/07</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261206-OHT1T51266.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】掛布雅之ＯＢ会長、来季の４番は森下翔太「ダメなものも、いいものも全部背負うのが宿命」ＤＨ候補には近本光司</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261206-OHT1T51255.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ドラフト１位・榊原七斗、明大魂で駆け抜ける「いい刺激をもらっている」関東大学対抗戦連覇のラグビー部・伊藤龍之介と面識…施設見学</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612060001506.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】掛布雅之氏「背負わなきゃいけない立場になってくる」来季の新４番に森下翔太を推薦</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612060001502.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】虎の鉄人継承だ！ドラ１榊原七斗「息の長い選手に」甲子園歴史館で金本知憲氏の偉業実感</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612060001638.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ１榊原七斗は大丈夫　痛めた右足首を考慮し一部別メニューも「状態もいいです」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261207-3IIEISPR5RLDRJ2TXYEVU4SU7Q/" target="_blank" rel="nofollow">【サンスポ】阪神・掛布雅之OB会長、森下は4番の「1番手じゃないですか」一方で2番起用も「変じゃない」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261207-4JDFDVI34ZPE5DTIU3MC4HSBDY/" target="_blank" rel="nofollow">【サンスポ】阪神D1位・榊原七斗「連続出場は目標にしたい」新人甲子園歴史館見学で〝金本魂〟継続誓う…右足首状態は「トレーナーさんと確認しながら」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261207-D6B4QK736VLUXGGERZPDUX7LKI/" target="_blank" rel="nofollow">【サンスポ】阪神・高寺望夢に赤星憲広氏「背番号67と言えば高寺と言われる活躍を」オリックスで67番の中川加入も球団から「何も言われなかったので、よかった」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261207-TMH4UTQXXJO6NGVKAM5HXCXYOA/" target="_blank" rel="nofollow">【サンスポ】阪神・立石正広、来季は試合に「出続けたい」そのためには「体調管理」D1位・榊原には「ごく普通のストレッチをちゃんと」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261207-TTBFYOMGAJPLZCSS2FD6HQJT6I/" target="_blank" rel="nofollow">【サンスポ】【MLB】ヌートバー、カブス入団の佐藤輝明へピリリと効く金言「とにかくボールから目を離さないこと」　初めて甲子園を訪れ攻守の心得を熱く説く</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173362000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・掛布雅之OB会長　「4番・森下」を強烈プッシュ！　責任感で精神面も「成長するんじゃないか」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173366000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・熊谷敬宥　FA新加入・上林は“ナメる”ほど好きな高校同級生？　仲良くイベント参加で笑い飛ばす</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173357000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高寺望夢　遊撃獲りで背番号67守り抜く！「自分のものにしたい」FA中川の加入で一時は剥奪覚悟も</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173354000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　背番「16」に決定！岡田彰布、三宅秀史らレジェンド系譜「長く活躍できる選手に」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173353000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・立石正広　来季“離脱ゼロ”誓った！「出続けたい。まずは体調管理」ひ弱なイメージ払拭し飛躍の年に</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173360000c.html" target="_blank" rel="nofollow">【スポニチ】ヌートバー　カブス・佐藤輝にメジャー極意伝授！甲子園と同じく“風”に注意を　「彼のプレーが楽しみだ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261206s00001173351000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ4・相羽寛太　甲子園球場と「友達」になる！　高校・社会人と“土育ち”で守備は「不安要素ない」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/07/kiji/20261207s00001173005000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・下村海翔　来季はマウンドで“完走”　ハーフマラソンで決意新た　プロ初となる「完投目指したい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021110997.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・熊谷　聖地遊撃は「甘くないぞ！」熟知するからこそ、高寺やドラ４相羽に愛あるゲキ</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111002.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・元山　遊撃ベストナイン意欲「とってみたい」　熊谷らとの競争勝ち抜く「自分の色を出しながら」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111006.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・熊谷＆元山がトークショー　熊谷「少しずつ認められてる証し」応援歌に感謝　元山「多少覚えてもらえたかな」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111009.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ１榊原“レジェン道”に挑戦　目指すは金本級の活躍「長く活躍できるような選手になりたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111012.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ４相羽が甲子園見学　土のグラウンド「あまり不安要素はない」　球団施設の充実度に感動「すごく楽しみ」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111019.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・高寺　背番号「６７」を「自分の番号にしたい」　中川ＦＡ加入で新たな決意</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111017.shtml" target="_blank" rel="nofollow">【デイリースポーツ】掛布雅之氏　阪神の来季４番打者に森下指名「４番という打順が、森下の野球を変えていくんじゃないか」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/07/0021111021.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・立石　新人たちへケガしない体作りの大切さ力説「人にも迷惑がかかる」「ちゃんと走りなさいって言いたい」</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
