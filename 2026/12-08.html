@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/08</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261207-OHT1T51280.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ドラフト６位・越川海翔　アメたくさん降らせて！新入団会見でファンに異例のおねだり</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070002108.html" target="_blank" rel="nofollow">【日刊スポーツ】ドラ１たちは自身の番号に何と言った？　米沢友翔「11」、鈴木泰成「14」、榊原七斗「16」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001492.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ４相羽寛太が来春キャンプ１軍スタートに“サプライズ内定”藤川監督が明かした理由</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001388.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】マッチョマン工藤泰成が世界最速チャプマンと電撃コラボ「姿勢を尊敬。試そうかなと」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001562.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】育成１位山下健信「追い越すつもりで準備したい」先輩・工藤泰成入団時の背番号127に</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001387.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ5的場吏玖、憧れはエース右腕「勝てる投手になる」カットボールとフォークは自信</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001386.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ６越川海翔「褒められるとうれしくなっちゃう」虎党に早速お願い「アメを多くして」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001385.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】育成ドラフト２位の荒木誠也は同期生との対面待つ「対戦した時にはボコボコに」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001384.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ２馬場拓海「縁がある」誕生日と同じ背番号　初の関西生活の楽しみは「串カツ」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001383.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ３常深颯大、愛称は佐藤輝明「テル」への憧れから「ツネと呼ばれたい」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001382.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ７石井康輝、目標は藤川監督「勝ちパターンに入っていきたい」勝ち継投担う中継ぎに</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001559.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ１榊原七斗「16」継承レジェンド岡田彰布氏は「超えていきたい存在」新人王へ突き進む</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-22QF4HIUKVOQNEBA3CY6E4UTZA/" target="_blank" rel="nofollow">【サンスポ】阪神D4位・相羽寛太、来春の1軍キャンプ内定「ゴールデングラブ賞を目標に」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-2LR65CAI2VOFBODXHKACDXPTUQ/" target="_blank" rel="nofollow">【サンスポ】阪神D3位・常深颯大、虎党に「ツネって呼ばれたい」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-345XLAKCJJPIRGVVC6FXY6GBWE/" target="_blank" rel="nofollow">【サンスポ】阪神D1位・榊原七斗、虎の球界のスーパースター背番「16」　岡田超えで「歴史に名を刻めるような選手に」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-44PKYU7ZBZLVDMXBLMK5HYMZGI/" target="_blank" rel="nofollow">【サンスポ】阪神育成D1位・山下健信、〝工藤ロード〟で背番号127から支配下へ「すぐにアピールしないと…」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-56MWMV6NIVPVRDQB7MPU2X6PHU/" target="_blank" rel="nofollow">【サンスポ】阪神・梅野隆太郎、来季はメジャー流ミット採用　バットはパープルで</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173001000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・工藤泰成「170キログラブ」届いた！人類最速男の相棒改造　虎のチャップマン、夢じゃない記録更新</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173010000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・藤川監督　ドラ1・榊原七斗にスロー調整指令＆春季C2軍スタート示唆　昨年は立石で苦い経験</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173013000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神・藤川監督語録】高橋遥人を例に「入団から10年かかっても能力があれば（育てる）力がある」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173017000c.html" target="_blank" rel="nofollow">【スポニチ】阪神　来季のスローガンは「虎道極」　藤川監督が球団スタッフと考えて選定</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261207s00001173342000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　背番「16」の先輩・岡田彰布を超える！「開幕スタメン＆打率3割」で新人王だ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173004000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ2・馬場拓海　自慢の速球に磨きをかけ「先発、中継ぎ、抑えのどこでもタイトルを獲れる投手に」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261207s00001173335000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ3・常深颯大　「虎のツネ様」襲名だ！サッカー界の“本家”に負けないインパクト残すぞ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261207s00001173347000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ4・相羽寛太　新人“第1号”で来春1軍C切符ゲット！　思い描く巨人・竹丸撃ちで新人王獲り</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261208s00001173009000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ5・的場吏玖　天理大の先輩・ロッテ友杉斬りに意欲　「しっかり体をつくって早く勝てるように」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261207s00001173341000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ6・越川海翔　虎党に“ヤジ封印”のお願い「アメを多くして…褒められて伸びるタイプ」　</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114189.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　「高橋のように入団から１０年かかってでも、タイガースはその選手に能力があれば力が発揮できる」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114191.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ１榊原　背番号「１６」岡田顧問以来の野手着用「恥のないプレーを」岡田超え打率３割新人王目指す</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114197.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　ドラ１榊原に超一流の道　背番号１６は大谷翔平がＷＢＣで背負った番号「飛躍してもらいたいなと強く思うところ」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114199.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神来季スローガンは「虎道極」（こどうきわむ）　藤川監督が球団スタッフと考案「もう極めていくしかないというところで」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114201.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・工藤“チャップマングラブ”で世界最速へ　ＳＳＫ社から提供「扱いやすい」来季目標に「１６３・３キロ」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114207.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神育成２位・荒木　大学同期の巨人・浦田を「ボコボコに抑えていけたら」１年目で支配下入り目指す</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114210.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ７石井康　石井大の“一歩前”行く活躍を！背番号「６８」　石井大は来季先発転向「勝ちパターンに入っていきたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/08/0021114214.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　ノーモア立石　新人合同自主トレでの故障「球団としては二度と起こしてはいけない」管理体制徹底へ</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261207-OHT1T51231.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】リーグ連覇の道のりを追った公式映画「阪神タイガースＴＨＥ　ＯＦＦＩＣＩＡＬ　ＭＯＶＩＥ　２０２６―熱覇（ねっぱ）の記憶―」１２月１８日から全国の映画館で公開　段田安則＆山本彩がナレーション</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612070001389.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドキュメンタリー映画「熱覇の記憶」の舞台挨拶ゲスト決定！公開日は18日から</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-BBRGMMZTWZKJJFXG3W5VMZC57Y/" target="_blank" rel="nofollow">【サンスポ】阪神タイガースV2公式ドキュメンタリー映画の数量限定入場者プレゼント　「未公開インタビュー映像付き〝連覇の裏側の裏側〟カード」に決定</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261208-GRUNSXNZUVNC5OS6EZTZCG6D3M/" target="_blank" rel="nofollow">【サンスポ】阪神タイガースV2公式ドキュメンタリー映画のナレーションに段田安則と山本彩</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/08/kiji/20261207s00001173242000c.html" target="_blank" rel="nofollow">【スポニチ】阪神　公式ドキュメンタリー映画公開を記念して坂本誠志郎、大山悠輔が24日に西宮で舞台あいさつ登場</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
