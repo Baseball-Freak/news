@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/09</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261208-OHT1T51258.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】報道陣はオリックス退団会見時の３倍！中川圭太、注目度の高さには“白旗”も決意にじませ「新しい背番号８の選手像をつくっていけたら」</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261208-OHT1T51248.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】オリックスからＦＡ移籍の中川圭太「来年をイメージしていくうちに緊張に変わった」「片岡さん、福留さんという偉大な先輩方が着けてこられた番号」／一問一答</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/column/takahara/news/202612080001731.html" target="_blank" rel="nofollow">【日刊スポーツ】【高原のねごと】これが阪神!?　プレー以外も新たな面を見せるかFA加入の中川圭太</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001649.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】意識が高い元山飛優　あこがれ番組出演「浜田さんに自主トレお願いしたい」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001392.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中川圭太、タテジマに袖通し「本当に感動」話してみたい選手は即答で「大山さん」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001659.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】大忙しの工藤泰成　今の楽しみ明かす「ドーパミンレベルが違う。フェロモンが」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001397.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中川圭太は東洋大の後輩・村上頌樹に「選手会長よろしくおねがいします」／一問一答</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001436.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】村上頌樹、中川圭太へ阪神の爆笑“トリセツ”送る「『00』と『１』がうるさい」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612080001417.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】藤川監督「背番号は自分で作るものですから」中川圭太の背番号８に／一問一答</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261209-75ILSM2JNJO3JBXJ5NGMOMVD7Y/" target="_blank" rel="nofollow">【サンスポ】阪神・中川圭太「新しい選手像を」佐藤輝明、PL先輩の片岡＆福留両氏が背負った「8番」で目指すは「キャリアハイ」虎将は「MVP級の活躍」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261209-NTDWEML7RBL25N2VFEN47LJPWY/" target="_blank" rel="nofollow">【サンスポ】阪神・岩崎優「マウンドに上がればどのポジションでもやることは一緒」中継ぎでフル回転誓う…史上4人目の200Hまで、残り24</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261209-OYYCL74XIZOXDGX6T62F42WIOA/" target="_blank" rel="nofollow">【サンスポ】【FA移籍トーク】阪神・中川圭太、助言求めたい選手は「大山さん」「3年前の日本シリーズで…」報道陣の数は「なんやねんは思わないですけど、やっぱりすごいな」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261209-VRLIFIYURVKG7JUSNRECG7RHQY/" target="_blank" rel="nofollow">【サンスポ】【虎将トーク】阪神・藤川監督、FA加入中川に「打順は言わないでくれとは伝えました」「メディアのみなさんに…」入団会見同席</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261209-WJLGDHVHONPMVIZH72LCA5OT4E/" target="_blank" rel="nofollow">【サンスポ】阪神・村上頌樹、東洋大の先輩・中川圭太は「静かな方。大学時代からプレーで魅せる方」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261209s00001173035000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・工藤泰成　明桜の1学年先輩・ロッテの山口との交流戦対決熱望「全球フォークを投げる」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261209s00001173037000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・坂本誠志郎　「時間の使い方が上手になったチームに好結果が出る」ピッチクロック来季試験導入</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261209s00001173038000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・元山飛優　ダウンタウン・浜田に「自主トレをお願いしたい」念願初共演で爆笑お立ち台狙う</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261209s00001173002000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・村上頌樹が“中川サポート役”に森下と元山指名　東洋大の2学年先輩に気配り忘れん</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173327000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神・藤川監督語録】佐藤輝明の背番号8が中川圭太へ「背番号は自分でつくるもの」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173318000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・藤川監督が中川圭太に「打順口外禁止令」　万能選手の起用構想「こちらの思いは伝えた」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173332000c.html" target="_blank" rel="nofollow">【スポニチ】阪神スカウト会議　関大の左腕・百合沢飛、大商大の大型スラッガー・真鍋慧らリストアップ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173329000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・岩崎優　来季7年連続の50試合以上登板へ「結果にもこだわって、もっと登板数を増やしていきたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173317000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・中川圭太　PL学園の先輩・片岡篤史、福留孝介の背番「8」を背負い虎でも「無敵の中川」になる</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/09/kiji/20261208s00001173322000c.html" target="_blank" rel="nofollow">【スポニチ】【一問一答】阪神・中川圭太　「大山さんは四球を冷静に取られる。打席での考え方は聞いてみたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117713.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　中川圭「表情が動かないところも非常に魅力的」「アッと効いているなという選手になってくれると思う」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117715.shtml" target="_blank" rel="nofollow">【デイリースポーツ】中川圭太　阪神でも「全打順できる」入団会見で宣言　打線のキーマン　背番号８に覚悟「佐藤輝明選手、片岡さん、福留さん。すごく重みある」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117718.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・中川圭　話を聞いてみたい？「大山さんです。何を考えて打席に入られているのか。前の打者が敬遠された中でも、冷静に四球を」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117720.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　全打順ＯＫの中川圭に超期待！ＤＨ制の「ゲームチェンジャー」　打線組み合わせ無限「どうしても打線の中にほしかった」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117723.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・元山　念願「ジャンク」初出演　浜田雅功に“弟子入り”志願「自主トレをお願いしたい」来季目標４回以上、爆笑お立ち台へ</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117726.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・工藤　明桜高校の先輩、ロッテ・山口に宣戦布告「あっちはビビってる」　交流戦でプロ初対決心待ち「全部フォークいきます」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117729.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・村上　東洋大の２学年先輩・中川圭を歓迎「一緒にできるのはうれしい」　受け入れは森下と元山のコミュ力に期待</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/09/0021117731.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・岩崎　プロ４人目の通算２００ホールド意欲「結果にもこだわっていきたい」保育所に玩具１００万円相当寄贈</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
