@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/10</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261209-OHT1T51370.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】２週間以内にオリックスにプロテクトリスト提出へ　上林誠知らＦＡ選手とカブス移籍の佐藤輝明は除外の朗報</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001593.html" target="_blank" rel="nofollow">【日刊スポーツ】【解説】西武は阪神から津田淳哉を獲得　ファーム・リーグ優秀選手賞に選出された右腕</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001703.html" target="_blank" rel="nofollow">【日刊スポーツ】【解説】阪神はFA＆助っ人補強で戦力は確保　現ドラ加入の大砲候補・山村崇嘉はじっくり育成か</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001973.html" target="_blank" rel="nofollow">【日刊スポーツ】【現役ドラフト】12球団の移籍選手が決定　各球団の狙いは？解説します／セ・リーグ編</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001724.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】人的補償のプロテクトリスト提出へ　FA加入組＆佐藤輝明は含まず　竹内副本部長が説明</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001214.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】村上頌樹はピッチクロックにも柔軟に対応「あまり変わらないのかな。いろいろ試しながら」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001701.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】岡城快生「より１軍に出てテレビに映ることが皆さんの喜びにも」社会福祉施設訪問</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001948.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】伏見寅威が中川圭太加入に喜びと太鼓判「同チームでプレーできるのはプラスでしかない」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612090001647.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】打撃改良中の前川右京が佐藤輝明から背中押される「俺にはできない。突き詰めろ」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261210-4PV5U5EVZVODVBF7TXQXLJ5ARA/" target="_blank" rel="nofollow">【サンスポ】阪神・伏見寅威、FA加入・中川の活躍に太鼓判「環境に左右されなさそうな感じ。放っておいても大丈夫」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261210-CMX2F3OH4JLU3PRHTKMEJGJ65E/" target="_blank" rel="nofollow">【サンスポ】阪神・元山飛優、たこ焼き器型グラブで遊撃つかむ！「捕りやすさより投げやすさ重視」ウマ～い絶品送球生み出す</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261210-G6ZVKDKZ3FNXDBPHZLABKK7WQI/" target="_blank" rel="nofollow">【サンスポ】阪神・神宮僚介、憧れの巨人・坂本との対戦熱望「直球押しで抑えることしか考えてない」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261210-PNQWYYGWOBJ3HCJDBLM46QAKTI/" target="_blank" rel="nofollow">【サンスポ】阪神、2週間以内にオリックスにプロテクトリスト提出　中川圭太との契約合意公示</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261210-XNWVAV2SO5NT3NM7T7DTURAC5A/" target="_blank" rel="nofollow">【サンスポ】阪神・前川右京、佐藤輝から金言「バッティングに正解はない」　来季は3色のバット使用</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173363000c.html" target="_blank" rel="nofollow">【スポニチ】阪神　中川圭太と契約締結でプロテクト名簿2週間以内提出「オリックスの戦力状況も見つつ」作成へ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173367000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗（2） 小6で最速120キロ！中学生と真っ向勝負する小学生に相手の監督は驚がく</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173381000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・伏見寅威　5年ぶり再タッグ、FA加入した中川の全面サポート約束「ストレス少しでも緩和できたら」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173377000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・村上頌樹　ピッチクロック対策は“慣れ”が大事「違反したなって雰囲気にならないように」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173383000c.html" target="_blank" rel="nofollow">【スポニチ】【現役ドラフト】阪神　西武から獲得の山村崇嘉は“ミニ輝”　強打が魅力24歳　立石らと内野争い期待</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173379000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・元山飛優　名手・源田の「＃たまらん」習得だ！来年1月合同自主トレ「近くで学べることは多い」　　</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173376000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・前川右京　“輝打法”でアーチ量産だ！「体で打つ」3冠王から助言生かし外野定位置勝ち取る覚悟</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173372000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・岡城快生　球場に来られないファンにも勇姿届ける「1軍でテレビに映ることが皆さんの喜びに」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/10/kiji/20261209s00001173368000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・神宮僚介　憧れG坂本斬り意欲「ストレート押しで。抑えることしか考えてないので」来季こそ対戦を</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120963.shtml" target="_blank" rel="nofollow">【デイリースポーツ】現役ドラフトで阪神から西武移籍の津田「チャンスだと」　山村と“トレード”　竹内球団副本部長「苦渋の選択」　今季甲子園で１軍初登板</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120961.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　現役ドラフトで西武・山村を獲得 東海大相模で森下の２学年後輩の“弟分”　左の大砲候補、内野全ポジションＯＫ</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120965.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・神宮「野球選手になろうと思ったきっかけ」憧れ巨人・坂本を「抑えたい」　来季プロ初勝利目指す</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120971.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・伏見「いやらしい選手」　オリックス時代の同僚・中川圭に太鼓判　ＦＡ加入で「すごいプラスでしかない」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120975.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・村上　ピッチクロックの早期対応へ　来季は罰則なしも「ボールにはならないですけど雰囲気は悪くなる」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120977.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・元山「たこ焼きグラブ」命名　捕球したボールが「トゥルンってなる」遊撃スタメンフル回転へＳＳＫ社に“珍要望”</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/10/0021120983.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・前川　佐藤輝から金言「バッティングに正解はない。打ったら正解」来季に向け全用具新調へ</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
