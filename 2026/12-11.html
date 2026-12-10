@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/11</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261210-OHT1T51240.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】藤川球児監督「もう話しています」ＦＡ加入の小島和哉にデビュー日を通達済み　広島との開幕カードで登板なら…翌週は東京Ｄでゴジラ退治へ／入団会見</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261210-OHT1T51234.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】近本光司がポッドキャスト番組「チカブレンド」を続ける理由「野球選手も普通の人」シーズン中も週１度発信</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261210-OHT1T51230.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】嶌村聡球団本部長「ほっとしている」「藤川監督がやってくれると確信」球団初ＦＡトリプル補強を総括「キャンプまでにある程度の形を」外国人補強は年内決着にこだわらない</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/column/takahara/news/202612100001168.html" target="_blank" rel="nofollow">【日刊スポーツ】【高原のねごと】小島和哉移籍で思い出す“阪神に来る難しさ”</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001469.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】嶌村本部長　新外国人の年内決定にこだわらず　プロテクトリストは「頭の中にある」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001386.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】北條史也と松原快が来季アカデミーコーチに　島田海吏と藤本敦士氏も野球振興に携わる</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001635.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】小島和哉が覚悟の入団会見「自分の居場所も自分でつかみ取るモノ」／一問一答</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001497.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】元山飛優、西武から加入の山村崇嘉は「もっちゅりん４号です！」プレー面は「天才肌」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001459.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】近本光司がラジオ収録に参加「聞く人と距離が近くなるのはテレビとかYouTubeと違う」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001388.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】小島和哉「骨をうずめる」“生涯虎宣言”で「馬車馬のように投げる」移籍１年目の誓い</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612100001390.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】藤川監督　新加入の小島和哉に「タイガースに今どうしてもほしい投手の代表」と期待</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261211-BPTZWUTCDNKL5NQEKCNR65IKG4/" target="_blank" rel="nofollow">【サンスポ】阪神・近本光司、ポッドキャスト「チカブレンド」は「頭の整理という部分では楽になったりする」ABCラジオ年末年始特番収録</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261211-FZPFF7SLPNNMTASKE2VF2B3N2I/" target="_blank" rel="nofollow">【サンスポ】阪神が藤本敦士、北條史也、島田海吏、松原快の4氏と契約…球団野球振興室に所属</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261211-QGCKNVDDTZM6NJXNHH2TFXEHCU/" target="_blank" rel="nofollow">【サンスポ】阪神・小島和哉「馬車馬のように投げる覚悟」　藤川球児監督から開幕ローテ早くも通達！　規定投球回と2桁勝利は「必ず達成する目標」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261211-SWDZYLGBZJM2LJ3IX3KXDGFVJE/" target="_blank" rel="nofollow">【サンスポ】【虎将トーク】阪神・藤川監督、小島の公式戦初陣は開幕カード？「面白い質問ですね」「ご自由にどうぞ」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261211-U2SVH54CV5MUVML42LUBNBM7UI/" target="_blank" rel="nofollow">【サンスポ】阪神・元山飛優「〝外様〟がタイガースを乗っ取れるぐらいの勢いを見せていきたい」元同僚で現役D加入の山村崇嘉と団結…「裏方さんを覚えることがまず最初」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173427000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗（3） 聖地目指し名門・報徳に進学　叱責で目覚め“真のエース”に</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173431000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　日本一＆Vパレードは「次のステージで」　母校・明大は悪天候中止…プロで実現誓う</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173447000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神・藤川監督語録】小島和哉は3連覇に必要な人材「挑戦的な選手が入るのは非常に大きな事」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173433000c.html" target="_blank" rel="nofollow">【スポニチ】阪神加入の小島和哉　いきなり開幕カード先発！藤川監督スピード通達に決意新た「自分にも責任はある」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173437000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・藤川監督　小島和哉の“シーズン完走”に全幅の信頼　投手は「マウンドで表現することが勝負」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173445000c.html" target="_blank" rel="nofollow">【スポニチ】【一問一答】阪神・小島和哉　藤川監督に「野球の話をもっと聞きたいなという気持ち」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173442000c.html" target="_blank" rel="nofollow">【スポニチ】阪神加入の小島和哉　高校時代に聖地V「いい思い出をつくらせていただいた」　プロでさらに“上積み”だ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173436000c.html" target="_blank" rel="nofollow">【スポニチ】金本知憲氏　阪神加入FA戦士3人に“成功の秘訣3カ条”を伝授「今まで通り」「気にしない」「愛されろ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173444000c.html" target="_blank" rel="nofollow">【スポニチ】阪神のアカデミーコーチに藤本敦士氏、北條史也氏、松原快氏が就任　島田海吏氏は野球振興室所属</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/11/kiji/20261210s00001173438000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・元山飛優　現役ドラフト加入の山村崇嘉と共闘宣言　西武時代の同僚と「外様の勢い見せていきたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125040.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・小島　ＦＡ入団日に登板日通達された「開口一番。すごくうれしい」背番号は能見、岩貞の「１４」「骨うずめる」生涯タテジマ宣言</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125046.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　ＦＡ加入の小島　来季から熊谷、上林と同僚「打たれなくて済むなと」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125050.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督「挑戦的な選手が必要だった」ＦＡ加入の小島は「ウチの選手と違う球速帯」変幻自在のローテ可能に</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125053.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督　ＦＡ入団の小島に登板日を「先ほど伝えました」「競争は危険でして、投手の場合は」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125055.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・近本　来季も“手に届くヒーロー”になる「聞く人との距離が近くなる」ラジオやポッドキャストでファンに寄り添う</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125061.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・元山　タイガースを乗っ取る！新加入組の“パイプ役”名乗り「僕ら外様で見せていきたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125067.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・嶌村球団本部長　ＦＡ３選手の同時獲得「満足してます。やってしかるべき補強だった」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/11/0021125069.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ１榊原　明大Ｖパレード雨中止　虎パレードで無念晴らす「しっかりと結果にこだわって、その先でできたら」</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
