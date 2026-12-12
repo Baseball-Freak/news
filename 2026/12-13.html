@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/13</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-4XJQITJ4AJLADHZ6UTNDGQTBXI/" target="_blank" rel="nofollow">【サンスポ】【阪神新人連載・虎ブラッサム】D2位・馬場拓海、少年時代に発熱した状態で強行出場し本塁打</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-6HS4KAYVRVLQ7MKKEQ6MVB4B4Q/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】〝さすガッス〟営業マン近本　謙虚な言葉連発…これぞ仕事できる男</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-R4M3SIEBTZJDXF3RBIR7NPTT4U/" target="_blank" rel="nofollow">【サンスポ】【元担当記者が悼む】宮川花子さん「大助くんがいなかったら、生きていかれへん」　阪神・村上頌樹に贈った虎柄の手袋と夫婦漫才の絆</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261212-OHT1T51292.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】近本光司ノーモア骨折宣言「強い骨をつくって、チームに貢献できるように頑張ります！」</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261212-OHT1T51224.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】大山悠輔の夢プラン「北條テラス」誕生を熱望　甲子園は完売続き「（生観戦が）一人でも増えてほしい」今季限りで引退の猛虎ＯＢとトークショー</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261212-OHT1T51211.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】“テルマネー”活用で外国人補強＆既存選手の年俸増！譲渡金３２億円のうち既に１６億円が入金　佐藤輝明がポスティングシステムで米カブスと６年総額１９１億円の大型契約</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001255.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中野拓夢「子供ができて初めて行けるハワイでもある」優勝旅行で家族孝行</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001313.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】輝マネーで後輩たちに恩恵！？「10何年に１度の特別なこと」31.8億円が球団に</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001484.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】大山悠輔「テルアキが抜けた穴はすごく大きい。でも…」３連覇を目指す戦い方を語る</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001424.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】伏見寅威「みんなと行ける」念願の常夏切符に笑顔　キャリア初のV旅行</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001480.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】OB北條史也氏「大山悠輔はあまり目立ちたくないタイプ。でも今は…」40歳現役を熱望</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001443.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】大山悠輔　“甲子園の星”だった北條史也氏が「憧れで目標」だった　打撃フォームのマネも</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001098.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】大山悠輔が甲子園の両翼に「北條テラス」設置を要望　そのココロは？</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120000985.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】近本光司が「外野手会」検討していた　FA２人に榊原七斗加入で立ち上げ可能性</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612120001119.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】伏見寅威、ノーモアガス欠へ高負荷トレーニングに着手　戦闘ボディーを整える</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-IGYLLJ7AFNKZTGNJSLZ42PBBOI/" target="_blank" rel="nofollow">【サンスポ】【甘口辛口】中川8番、榊原16番、また避けられた阪神の背番号「6」…藤川監督の腹案聞いてみたい</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-5G27W2PIPFMP5GNHB4B3QWBMCQ/" target="_blank" rel="nofollow">【サンスポ】阪神・近本光司、佐藤輝明メジャー移籍で空席の4番に名乗り「いつでも待ってます」　来季は骨折離脱ゼロへ〝鉄骨ボディー〟誓う</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-6I7P77DKQZOXLALRJ3WQZVJ6CI/" target="_blank" rel="nofollow">【サンスポ】阪神・大山悠輔〝北條テラス〟設置をお願い「テレビと球場で見るのは全然違う」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-T54LOELVUZJMVFXJNKIY2YKVJU/" target="_blank" rel="nofollow">【サンスポ】阪神・中野、3度目のハワイV旅行では家族サービスに集中</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261213-TGRHJDVBDNLO5I5O5TZSJJUDNQ/" target="_blank" rel="nofollow">【サンスポ】佐藤輝明の譲渡金、阪神に約31億円の50％支払われる　「ドル建てでの支払い」と球団関係者</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261212s00001173383000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・大竹耕太郎　ハワイでも「走ったりとか、最低限やります」　こだわりの理論派はV旅行も普段通り</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261213s00001173008000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・中野拓夢　ハワイでも“2番打者の役割”　自分より家族サービス優先　「恩返しの旅行なので」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261213s00001173016000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・近本光司　輝抜けた来季打順でビックリ発言　「僕、阪神の109代4番ですよ。いつでも待ってます」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261212s00001173392000c.html" target="_blank" rel="nofollow">【スポニチ】【虎番リポート】桐敷拓馬が同郷の先輩・小島和哉との“鴻巣リレー”実現へ　「ともに頑張っていけたら」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261212s00001173384000c.html" target="_blank" rel="nofollow">【スポニチ】阪神3連覇へ　「輝マネー」でニンジン作戦浮上　約31億円を新助っ人&活躍した選手に還元だ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261213s00001173032000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・大山悠輔　甲子園に「北條テラス」リクエスト　アカデミーコーチ再出発の北條氏に「いい提案やん！」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261213s00001173006000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗（5）　大学時代に顔面死球の“恐怖”乗り越え本来の打撃取り戻した</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/13/kiji/20261213s00001173002000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・伏見寅威が本格筋トレにトライ　来季「ガス欠」返上へ　マッスル・石井からアドバイス</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131244.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・大山　引退の同学年・北條氏「４０歳を過ぎても」に使命感「１年でも長くやりたい」佐藤輝の穴は「選手全員で」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131256.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・中野　ハワイＶ旅行は完全オフ「野球のことは完全に忘れて」　家族サービス＆心身疲労回復へ「帰ってきて気持ちを切り替えて」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131250.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　北條史也氏「誰が来るか分からなかった」大山サプライズ登場「引退に際してしっかり言葉を伝えたかった」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131258.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・近本　ノーモア骨折　「『あ、おじさんだな』って。カルシウム不足になっていたのかも（笑）」死球での骨折対策へ「骨を強く」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131264.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・伏見　アンチエイジングトレで来季ガス欠防止　筋トレマスター石井の指導で「効果は感じてます」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/13/0021131270.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　“サトテルマネー”の使い道は？カブスから３１億円の譲渡金の初回入金　選手の年俸に還元＆新外国人獲得の資金へ</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
