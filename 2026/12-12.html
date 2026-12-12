@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/12</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001739.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】師弟関係の西勇輝氏から二刀流・西純矢へ「立場をもらえた。意気に感じてやるだけ」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001700.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】北條史也氏、古巣復帰で第２の野球人生「やり切って悔いなし。ギャップなく」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001637.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】伏見寅威「友達みたい」小島和哉のサポート誓う「向上心めちゃくちゃ強い…手助けしたい」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-2UZSB4JT2RPW5AVN66YNLWUOL4/" target="_blank" rel="nofollow">【サンスポ】【阪神新人連載・虎ブラッサム】D1位・榊原七斗を進化させた〝スポンジボール特訓〟 83歳の明大・松岡コーチと畳が破れるほど振り込んだ日々</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-F3XRZY3O2RMQXNKR5D546EJHKI/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】「私が好きな、あのユニホーム」　胸にチーム名だけの草創期、ヘルメットまでタテジマ時代…</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261211-OHT1T51328.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】木下里都、来季は“釣りトレ”で野球ＩＱ磨く？！「色々考えるのは一緒」ハワイでのバス釣りモチベーションに３連覇誓う「来年行くしかないっすね」</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261211-OHT1T51219.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】高橋遥人、“パドレス風”新ユニホームで来季もビジター無双だ「格好いい」「茶色はなかなかない」２年連続敵地２ケタならレジェンド左腕以来５４年ぶり</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261211-OHT1T51108.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】左腕リードは任せろ！伏見寅威、ＦＡ加入の小島和哉と黄金バッテリー結成「一緒にいい結果を」今季は高橋の覚醒アシスト</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001022.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】高橋遥人、新ビジターユニに「かっこいい」「自分の操作できるところは全部買わせます」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001446.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】新ユニに高橋遥人「ホームは戻ってきた。ビジターはパドレスみたい」再び“無双ユニ”に</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001473.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】伏見寅威が新加入・小島和哉との縁明かす「もう友達みたいな感じ…よい結果を出したい」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612110001529.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】木下里都「めっちゃ頭を使います」“釣りトレ”で来季は大物タイトルを釣り上げる</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-CJUG5AFOSNK5PKATUX5XZPZDB4/" target="_blank" rel="nofollow">【サンスポ】阪神・西純矢、金髪イメチェン「気合入れてきました（笑）。オフシーズンだけです」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-UDUSYCF2IZJ27OZU24Q34AO6NI/" target="_blank" rel="nofollow">【サンスポ】阪神・木下里都、最優秀中継ぎ宣言「ラジオで虎バン！」生出演　V旅行では楽しみなバス釣りが…</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-XCL4Q6ZYFVOIRL7ZCFAOZYUCB4/" target="_blank" rel="nofollow">【サンスポ】阪神・高橋遥人、伝説塗り替えなくっ茶　ビジターの鬼が村山＆バッキー超える　新ビジターユニホームは「パドレスみたい…投げている自分の姿見てみたい」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261212-ZEAX4FOHKJPRZIES4W56ZRG3I4/" target="_blank" rel="nofollow">【サンスポ】阪神・伏見寅威、FA加入・小島と「おじとら」バッテリー結成だ　オリ時代に2年間一緒に自主トレ「しゃべりやすい」全面サポート約束</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261212s00001173026000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗（4） 野手に専念し頭角現した明大1年冬に右目大ケガ「視力が失われていくような」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261212s00001173001000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・木下里都　来季、最優秀中継ぎ投手賞を“釣り上げる”ヒントは趣味にあり　釣りから駆け引き学習へ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173370000c.html" target="_blank" rel="nofollow">【スポニチ】阪神の新ビジターユニホームの人気沸騰　「発表と同時に注文殺到」球団関係者も驚き</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173387000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・今朝丸裕喜　目標の2㌔増へ実家で“餅トレ”　球速、体力のレベルアップに「体重って大事」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173381000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・伏見寅威　FA加入した小島との「おじとら」バッテリーに意欲　「一緒に組んで良い結果を出したい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173365000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高橋遥人「かっこいいっすね」　ビジターの茶色系新ユニフォーム大歓迎！来季も敵地で無双の期待大</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173374000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・西純矢　「本当にこの日のために。あした黒染めします」“1日限定”金髪スタイルでつかの間オフ気分</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/12/kiji/20261211s00001173368000c.html" target="_blank" rel="nofollow">【スポニチ】阪神選手からも新ユニホームに絶賛の嵐！才木浩人「着るだけでも力が」近本光司「すごく映える」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/12/0021128246.shtml" target="_blank" rel="nofollow">【デイリースポーツ】高橋遥人　敵地無双継続へ　阪神ビジター新ユニは「パドレスみたい」　今季１３勝、新戦闘服で来季も</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/12/0021128255.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・木下“釣りトレ”で来季はタイトルを　状況分析→作戦組み立て実行「野球と一緒じゃないですか」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/12/0021128258.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・伏見“おじとら”結成意欲　ＦＡ加入の小島と組みたい！過去には共に自主トレ「友達みたいな感じ」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/12/0021128262.shtml" target="_blank" rel="nofollow">【デイリースポーツ】西勇輝氏　二刀流の阪神・西純矢にゲキ　「もうやるしかないよね」「本人も危機感はあると思うから」　</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
