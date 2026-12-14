@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/15</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-CP7H56XFHNPEHFNBLYBDHENU24/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】虎ソナ今年の漢字は誰がどう考えても「虎」　昨年も今年も圏外…2027年は選びたくなるシーズンに！</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-NG63VWZCSJMRRMK2XZJQTIGKVU/" target="_blank" rel="nofollow">【サンスポ】【なるべく週刊エモト】阪神の隠れた球団史「藤村富美男監督　退陣要求書」に驚愕</a></li>
+<li class="news-icon news-bbk"><a href="https://baseballking.jp/ns/715282/" target="_blank" rel="nofollow">【ベースボールキング】阪神にプラスをもたらす上林のFA補強　坂口氏「野手の層が1枚、2枚厚くなる」</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261214-OHT1T51212.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】村上頌樹、今季の漢字は「苦」…「個人的にもパッとしない１年」年末は近本光司と恒例の淡路島自主トレ</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261214-OHT1T51205.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】山村崇嘉、尊敬する兄貴分から背筋伸びるメッセージ「鍛え直してやる！」東海大相模の２学年先輩「今は雲の上の存在」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001299.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】一塁＆二塁は盤石、注目は遊撃＆三塁争いか…現役ドラフト山村崇嘉の加入で若手にも刺激</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001374.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】現ドラ移籍の山村崇嘉は英会話OK！西武でネビンの通訳「アンパンマン」の愛称は…？</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001460.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】元山飛優「嵐のような１年でした」昨オフ西武戦力外から猛虎入り、攻守でリーグ連覇貢献</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001307.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】現役ドラフト加入の山村崇嘉「打たないと出られない」バットで三塁争い「嵐」巻き起こす</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001550.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】登場曲が「感謝カンゲキ雨嵐」の近本光司「僕が骨折中でしたね」選んだ１文字は</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140002020.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中野拓夢が今年の漢字１文字に「苦」リーグ連覇も「最後の最後のまで分からなかった」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140002004.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中野拓夢、FA加入「96年組」中川圭太＆小島和哉と共闘宣言！来季３連覇へ心強い存在</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612140001407.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】高寺望夢、来年の漢字１文字は「奪」　遊撃一本、レギュラー誓い「結果を出すしかない」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-26IHAEE7JFNDVGAD6KXCLGXF24/" target="_blank" rel="nofollow">【サンスポ】阪神・元山、今年の漢字は『嵐』故障に苦しみながらも57試合に出場</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-26KRW6AVYZMB5BALUYHOEPEDJ4/" target="_blank" rel="nofollow">【サンスポ】阪神・高寺望夢、来季の一文字は『奪』　「何年かやらなきゃレギュラーとはいわれない」遊撃の定位置つかむ！</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-ADNKDY5FBZNYDEGDBNG3KJQAHI/" target="_blank" rel="nofollow">【サンスポ】西武から阪神へ移籍の山村崇嘉、パワフルな打撃でのアピール誓う「打たないと試合に出られないと思う」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-MEP53I3QCVOTJMPSCAFCBHOIAI/" target="_blank" rel="nofollow">【サンスポ】阪神・中野拓夢の今年の漢字は『苦』　「スタートから出られない試合が多かったので…」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261215-PL4ATL6KLBJC5OZ6RO6QXZHGEY/" target="_blank" rel="nofollow">【サンスポ】阪神・森下翔太、西武から移籍の後輩・山村崇嘉にハッパ！「一緒に出られるように『鍛え直してやる』と」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173329000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・及川雅貴が一般女性との結婚を発表「チームのため、家族のために腕を振っていきたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173339000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ2・馬場拓海（上）　中2の冬に遊び半分で試した「トルネード投法」　球速、制球力が一気に向上</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261215s00001173001000c.html" target="_blank" rel="nofollow">【スポニチ】阪神　タイガースWomenの新入団6選手を発表</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173348000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・中野拓夢　小島和哉、中川圭太ら“96年世代”共闘で3連覇目指す「チームとしても凄く心強い」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173347000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・元山飛優の今年の漢字は「嵐」　「去年クビになって、逆のところに。ありがたい嵐でした」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173340000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高寺望夢　苦しかった今季…来季は遊撃ポジション「奪」うぞ！早くも来年の漢字を発表</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173343000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・村上頌樹　近本との合同自主トレは一流打者目線を知る“勉強会”　食事中の会話が「考える要素に」　</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173345000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・近本光司　今年の漢字は「休」　骨折で約3カ月離脱「来年は打撲で止まるように骨を強くしたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173332000c.html" target="_blank" rel="nofollow">【スポニチ】阪神加入の山村崇嘉　母校の先輩・森下から「鍛え直してやる」と鬼予告も不安なし？「ワクワクした気持ち」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173337000c.html" target="_blank" rel="nofollow">【スポニチ】【一問一答】阪神加入の山村崇嘉　関西の印象「友達はいるが気が強いイメージ」「偏見はない（笑い）」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/15/0021136914.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・山村　森下の技を全吸収「『鍛え直してやる』と言われました」先輩の“愛のムチ”歓迎「一から鍛え直してもらおうと思います」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/15/0021136919.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・山村　移籍決定時「まず最初に、先輩の森下選手の顔が浮かびました」元山とは「よくご飯に」【一問一答】</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/15/0021136921.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・高寺　来年の漢字一文字「奪」遊撃レギュラー狙う　苦しい一年飛躍の糧に「もう結果を出すしかない」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/15/0021136923.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・中野　同学年の小島＆中川圭の加入に「素直にうれしい」２月キャンプで“同級生会”開催予定</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/15/0021136925.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・村上「ぱっとしない一年」今年の漢字は「苦」近本イズム吸収で来年は明るい漢字に　１２月中に合同自主トレへ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/15/kiji/20261214s00001173344000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　「今年の漢字」に因んで日本「一」の誓い　貢献すべく課題のコンタクト率向上目指す</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
