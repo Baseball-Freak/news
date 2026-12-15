@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/16</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-huc"><a href="https://hochi.news/articles/20261215-OHT1T51188.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】カブス移籍の佐藤輝明　ハワイＶ旅行に野球道具は持参せず「いろいろなところに行けたら」仲間との時間を楽しむ</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612150001402.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】高橋遥人「いっぱい寝れるぞ」時差ボケ対策バッチリでＶ旅行　英語は「マジでできない」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612150001934.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ロッテとオリックスにプロテクトリスト提出　球団本部長「出しました」内容には触れず</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261216-F4JBIUGDUBMINDJXZP2O2IMB4U/" target="_blank" rel="nofollow">【サンスポ】【MLB】佐藤輝明「みんなでゆっくりできれば」阪神ナインと〝卒業旅行〟ハワイV優勝旅行へ出発！　最後の球団行事参加か</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261216-HHSOV2R3BVKE3EG743FNGB4PZE/" target="_blank" rel="nofollow">【サンスポ】阪神がオリックス、ロッテ両球団にFA人的補償のプロテクトリスト提出　嶌村聡球団本部長が「社内でもまとめられましたので出させていただいた」と明かす</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173306000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ2・馬場拓海（下）プロへの夢かなえるため…高2夏に「トミー・ジョン手術」を決断</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173303000c.html" target="_blank" rel="nofollow">【スポニチ】阪神がロッテとオリックスにプロテクトリスト提出　小島和哉と中川圭太をFAで獲得で</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173302000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高橋遥人　無双の要因はストライク先行　セ投手11人目の与四球率1・00未満の制球力で優位に</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/16/0021140303.shtml" target="_blank" rel="nofollow">【デイリースポーツ】佐藤輝明「みんなでゆっくり過ごしたいですね」　阪神ハワイＶ旅行出発！３度目にして初の野球道具なし　最後の球団行事</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/16/0021140309.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・高橋「めっちゃ太ってるんで気を抜かないように」　Ｖ旅行当日パッキングのドタバタも体調は準備万全　快適移動へあえて寝不足</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/16/0021140314.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・大竹　南国で“やりたいこと構想”「ちゃんと起きられれば（笑）」早朝ランでアロハ～　トレーニング道具も忘れず持参</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/16/0021140316.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・藤川監督「ファミリーとして飛び立っていきます」　過去最多の総勢４００人でハワイＶ旅行出発「最高の旅にしたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/16/0021140320.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　オリックス＆ロッテにプロテクト名簿提出　ＦＡの中川圭と小島獲得で　上林含むＦＡ３選手と佐藤輝はプロテクトに含まれず</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173333000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・工藤泰成　優勝旅行先のハワイでも鍛えマッスル　筋肉自慢が集まる“聖地”のジムに「入り浸ります」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173331000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・嶋村麟士朗が初参加のV旅行楽しむ　「ハワイは初めて」完全リフレッシュで来季3年目へ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173316000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・村上頌樹「裏方さん、家族の支えがあっての優勝」　選手会長が優勝旅行出発式で恩返し訴えた</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173310000c.html" target="_blank" rel="nofollow">【スポニチ】阪神優勝旅行でJALが粋なもてなし　洋食のメインディッシュは「ビーフテンダーロインステーキ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173322000c.html" target="_blank" rel="nofollow">【スポニチ】阪神の美食家　「たけログ」大竹耕太郎1日5食も辞さず　ハワイで食べ歩き満喫だ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173335000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・高橋遥人　ハワイに行っても“太りま宣言”「しっかり向こうでも体は動かそうと思っています」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/16/kiji/20261215s00001173327000c.html" target="_blank" rel="nofollow">【スポニチ】阪神からカブス移籍の佐藤輝明　約400人の虎ファミリーと“卒業旅行”へ　野球封印し「ゆっくりしたい」</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
