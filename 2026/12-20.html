@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/20</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-G6VO7OTBVNKFBJBXGBYCQF7TFI/" target="_blank" rel="nofollow">【サンスポ】【阪神新人連載・虎ブラッサム】D3位・常深颯大、往復3時間かけて通学した明石商時代　D1位・榊原と運命の対戦</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-WVRIJQ3AZVMMPMOCR6TH3GYNP4/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】阪神が強いからかなぁ…　織田翔希の逆転巨人入りにも昔ほど荒れない虎党</a></li>
+<li class="news-icon news-bbk"><a href="https://baseballking.jp/ns/715763/" target="_blank" rel="nofollow">【ベースボールキング】「ずば抜けてました」、「負けないのがすごい」解説陣も大絶賛だった阪神・髙橋遥人の1年</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261219-OHT1T51161.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】ドラフト１位・榊原七斗、巨人入団表明・織田翔希が新人王ライバル「球が強くて速かった」直接対決は３打数２安打…報徳学園激励会</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612190001361.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】中野拓夢×村上頌樹　新旧選手会長対談　神ドラフト20年組同期の佐藤輝明へエール</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612190001494.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】及川雅貴　横浜の後輩、織田翔希の巨人入りに「すごく良いものを持っている。自分も1軍で」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612190001380.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】ドラ１榊原七斗「これからも対戦できると思えば嬉しい」巨人入り織田翔希との再戦心待ち</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612190001695.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】梅野隆太郎＆岩崎優がハワイで岩貞祐太氏の慰労会開催　梅野「それぞれの道で目標を」</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612190001670.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】育成出身の同学年バッテリー神宮僚介＆嶋村麟士朗が軽快トーク　来季そろってお立ち台へ</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-6HV76YWLKROEHPIV4Z5A2YUVYQ/" target="_blank" rel="nofollow">【サンスポ】会計は「輝でいきましょう」「桁が違うから」旅立つ佐藤輝明へ阪神・中野拓夢＆村上頌樹が同期会を計画？！　主砲抜ける来季へ結束誓う／新旧選手会長対談・後編</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-MHKCPOQS3FOQXJ7XOMKGGLODGM/" target="_blank" rel="nofollow">【サンスポ】阪神・神宮僚介がハワイで同期全員にお土産購入！　ギターを始めた岡城快生へ選んだ〝センス抜群の贈り物〟</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-OQDZTYEOVNONHCTX7C6Q4PR27A/" target="_blank" rel="nofollow">【サンスポ】阪神・及川雅貴「1軍じゃないと会えないから自分も頑張りたい」　巨人入団表明の横浜高後輩、織田翔希に敬意示す</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-OY5MFRN7RFPU5KJZJC3I6JMFGE/" target="_blank" rel="nofollow">【サンスポ】阪神・村上頌樹が明かすビールかけ「援護点スピーチ」の真相　中野拓夢「本音ってことだ」とニヤリ／新旧選手会長対談・中編</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261220-QMR4A4BHJNJ7PNN4HRIGER7IYM/" target="_blank" rel="nofollow">【サンスポ】阪神D1位・榊原七斗、織田翔希の巨人入りに「対戦できると思えばうれしい」　令和の名勝負繰り広げる！</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173375000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ6・越川海翔　関大時代バッテリー組んだ中日・金丸夢斗を丸裸だ「改めて見ると癖がある」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261220s00001173005000c.html" target="_blank" rel="nofollow">【スポニチ】阪神育成ドラ1・山下健信「どういう気持ちになるか分からない」来季OP戦“第2の故郷”鳴門凱旋を心待ち</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173394000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ4相羽寛太（下）　熱狂的阪神ファンだった天国の親友に“活躍できたよ”と報告したい</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173396000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ1・榊原七斗　巨人入団決定の織田翔希を伝統の一戦で撃つ「対戦できると思えばうれしい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173398000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神V旅行対談】村上頌樹「佐藤輝明の穴は一致団結して」中野拓夢「同期のみんなも負けたくない」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173384000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・神宮僚介と嶋村麟士朗　育成入団コンビで来季そろってお立ち台を誓う「バッテリーなので上がりたい」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173391000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・及川雅貴　巨人入団が決まった横浜高校の後輩・織田に刺激「誰が見ても凄くいいものを持っている」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261219s00001173377000c.html" target="_blank" rel="nofollow">【スポニチ】【ワイキキ通信】阪神・大竹耕太郎　虎党日本人シェフが絶品フレンチで連覇祝福「全部おいしかったなあ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/20/kiji/20261220s00001173002000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・梅野隆太郎&岩崎優　ハワイで“新監督”岩貞祐太氏の慰労会「それぞれの道で頑張っていけたら」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154072.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・中野＆村上　ハワイで語り合った同期の絆　お互いのすごいところは？中野「何考えてるかわかんなそうな顔」村上「セカンドゴロいったら、もうアウト」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154074.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神　岩貞氏の慰労会兼同期会を開催　梅野「それぞれの道で頑張って」　岩崎「まだ実感的なものはない」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154076.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・及川「正直、うれしいちゃ、うれしい」　巨人入り決断のドラ１織田との競演熱望　横浜後輩の日本球界入り歓迎</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154080.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・神宮＆嶋村　来季お立ち台共演誓った　２３歳同学年コンビ「バッテリーで上がりたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154082.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・ドラ６越川　中日・金丸撃ちに秘策「企業秘密なんですけど」　大学時代にバッテリー経験　再会に喜び「普段は仲のいい友達」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154087.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神育成ドラ１・山下　徳島での凱旋登板に意欲「自分のやるべきことをやりたい」“工藤ロード”歩む「すぐ支配下に上がりたい」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154089.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・榊原“織田撃ち”に意欲　巨人入り決まりドラ１対決闘志　大学侍で２安打も警戒緩めず「球が速くて強かった」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/20/0021154095.shtml" target="_blank" rel="nofollow">【デイリースポーツ】二刀流挑戦の阪神育成・西純　投手時代のノートで思い出し練習「どんな形でも１軍に絡んでいきたい」</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
