@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Daily Page</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      font-size: 10pt;
+      line-height: 1.6;
+      padding: 2em;
+      position: relative;
+      /* 本文も少し明るいグレーにして沈まないようにします */
+      color: #ddd; 
+    }
+
+    /* リンク色の強化（白・黒背景両対応） */
+    a {
+      color: #3b82f6; /* ダークモードでより映える明るめの青 */
+      text-decoration: underline;
+      transition: color 0.2s;
+    }
+    a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    a:visited {
+      color: #a78bfa; /* 訪問済みは少し薄い紫に */
+    }
+
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333; /* ボタンもダークモードに合わせました */
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    
+    /* ▼▼▼ 日付（左上）の色の修正箇所 ▼▼▼ */
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee; /* 黒背景で見えるように明るい色に指定 */
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8); /* 文字の縁取り */
+    }
+    /* ▲▲▲ 修正ここまで ▲▲▲ */
+
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+  </style>
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+
+    const getCurrentDateFromURL = () => {
+      const path = location.pathname;
+      const match = path.match(/\/(\d{4})\/(\d{2})-(\d{2})\.html$/);
+      if (!match) return null;
+      const [_, yyyy, mm, dd] = match;
+      return new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+    };
+
+    const goToRelativeDay = async (offset) => {
+      const baseDate = getCurrentDateFromURL();
+      if (!baseDate) {
+        location.href = "../pending.html"; 
+        return;
+      }
+      baseDate.setDate(baseDate.getDate() + offset);
+      const nextY = baseDate.getFullYear();
+      const nextM = pad(baseDate.getMonth() + 1);
+      const nextD = pad(baseDate.getDate());
+      const target = `../${nextY}/${nextM}-${nextD}.html`;
+      const pendingUrl = "../pending.html"; 
+
+      try {
+        const res = await fetch(target, { method: 'HEAD' });
+        if (res.ok) {
+          location.href = target;
+        } else {
+          location.href = pendingUrl;
+        }
+      } catch (error) {
+        location.href = pendingUrl;
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const pathMatch = location.pathname.match(/(\d{2})-(\d{2})\.html$/);
+      if (!pathMatch) return;
+
+      const fileMM = pathMatch[1];
+      const fileDD = pathMatch[2];
+      const h3Element = document.querySelector('h3.bar3');
+      
+      if (h3Element) {
+        const textContent = h3Element.textContent;
+        const contentMatch = textContent.match(/(\d{4})\/(\d{2})\/(\d{2})/);
+
+        if (contentMatch) {
+          const [fullDate, year, contentMM, contentDD] = contentMatch;
+          if (contentMM !== fileMM || contentDD !== fileDD) {
+            location.href = "../blank.html";
+            return;
+          }
+          document.title = `${fullDate} プロ野球ニュースまとめ`;
+        }
+      }
+    });
+  </script>
+</head>
+<body>
+  <div class="nav-buttons">
+    <button onclick="goToRelativeDay(-1)">Previous</button>
+    <button onclick="goToRelativeDay(1)">Next</button>
+  </div>
+<div class="box1">
+
+  <!-- 当日日付け入力　ここから -->
+
+  
+<h3 class='bar3'><i class="fas fa-calendar-check"></i>2026/12/21</h3>
+
+
+　<!-- 当日日付け入力　ここまで -->
+
+ <!-- 当日News入力　ここから -->
+  
+
+<ul class="nb-list"><li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261221-D3OL2XHWANKT3PKU23KIUFW5SU/" target="_blank" rel="nofollow">【サンスポ】【阪神新人連載・虎ブラッサム】D3位・常深颯大、順風満帆から味わった野球人生最大の挫折　2人の恩師との出会いが開いたプロへの扉</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261221-JFIF33HZRRJDRLYUILFA4BGGBE/" target="_blank" rel="nofollow">【サンスポ】【虎のソナタ】「日本で一番馬券を的中させている記者」　今秋のGⅠで10戦8的中！増本記者の勢い有馬まで</a></li>
+<li class="news-icon news-bbk"><a href="https://baseballking.jp/ns/720865/" target="_blank" rel="nofollow">【ベースボールキング】佐伯氏「佐藤選手が勝負してもらえるのも大山選手がいるから」際立った阪神・大山の存在感</a></li>
+<li class="news-icon news-huc"><a href="https://hochi.news/articles/20261220-OHT1T51188.html" target="_blank" rel="nofollow">【スポーツ報知】【阪神】高橋遥人、オフの課題は“脱ツーシーム依存”「全部自分の武器でありたい」沢村賞左腕　直球もスライダーも精度アップで進化へ</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612200001236.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】映画のナレーションを務めた山本彩　来季は「３連覇に加えて日本一奪還」を期待</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612200001085.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】工藤泰成＆木下里都は来季も球速バトル！　互いに負けたくないところは…</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612200001168.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】大竹耕太郎にまた新アイテム　ハワイでキャンドル瞑想　メンタル面の課題は…</a></li>
+<li class="news-icon news-nsp"><a href="https://www.nikkansports.com/baseball/news/202612200001093.html" target="_blank" rel="nofollow">【日刊スポーツ】【阪神】元山飛優がＶ旅行で「この木なんの木　気になる木」を訪問「主役じゃなくても…」</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261221-EGS6OOAF3BL7PP3L7RGZG6Z344/" target="_blank" rel="nofollow">【サンスポ】阪神・大竹耕太郎が優勝旅行先でキャンドル瞑想を初体験　「無」の感覚でゾーンへ</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261221-LEEGK42Q2BKK5IF5SZUHUC7PDE/" target="_blank" rel="nofollow">【サンスポ】阪神・元山飛優が「この木なんの木」モアナルアガーデン訪問　虎を支える大木になると決意</a></li>
+<li class="news-icon news-ssp"><a href="http://www.sanspo.com//article/20261221-YP2O7QRWOJIWFDGFPLSKS6ZCYQ/" target="_blank" rel="nofollow">【サンスポ】最速163キロを誇る阪神・工藤泰成、最速161キロの同期の木下里都とバチバチ球速勝負を誓う</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261221s00001173001000c.html" target="_blank" rel="nofollow">【スポニチ】阪神ドラ5的場吏玖（上）高校時代に「1日10合」地獄の食トレ　努力実って体重も球速も一気にアップ</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261220s00001173434000c.html" target="_blank" rel="nofollow">【スポニチ】【ワイキキ通信】阪神・熊谷敬宥　日本食が恋しくなってラーメン店へ「やっぱりおいしい！最高です」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261220s00001173431000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・元山飛優　約20年ぶり「この木なんの木」と再会し決意「根を張って支えられる選手に」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261220s00001173423000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・大竹耕太郎　キャンドル瞑想で闘志に“火”！「なんかすっきり」珍トレで雑念払って安定感アップ狙う</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261220s00001173426000c.html" target="_blank" rel="nofollow">【スポニチ】【阪神V旅行対談】“直球”さく裂！木下里都「筋肉だけは負けたくない」工藤泰成「どう頑張っても無理よ」</a></li>
+<li class="news-icon news-snc"><a href="http://www.sponichi.co.jp/baseball/news/2026/12/21/kiji/20261220s00001173435000c.html" target="_blank" rel="nofollow">【スポニチ】阪神・福島圭音「1軍のレベルの高さ感じた」　打撃フォーム改造で外野レギュラー争い勝ち取る決意</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/21/0021156829.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・工藤×木下　来季はバチバチ球速勝負！　筋肉勝負は？工藤「これからどう頑張っても無理よ」→木下「無理か（笑）」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/21/0021156831.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・元山「日立の樹」になる　チームメートを「根を張って支えられるような選手に」２０年ぶり再訪で気持ち新た</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/21/0021156837.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・福島　Ｖ旅行返上で「自分磨き」外野サバイバルも泰然自若「自分がレベルアップしなくちゃいけない」</a></li>
+<li class="news-icon news-dly"><a href="http://www.daily.co.jp/tigers/2026/12/21/0021156841.shtml" target="_blank" rel="nofollow">【デイリースポーツ】阪神・大竹　キャンドル瞑想でメンタル強化　苦手な「自己肯定感」高めて「ゾーン」の再現性向上へ</a></li>
+</ul>
+  
+ <!-- 当日News入力　ここまで -->
+  
+</div>
+</body>
+</html>
