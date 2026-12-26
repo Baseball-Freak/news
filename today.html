@@ -6,8 +6,11 @@
   <title>Baseball Freak - Today’s News</title>
 
   <style>
+    /* =========================================
+       基本レイアウト・全体のスタイル
+    ========================================= */
     * {
-      box-sizing: border-box;
+      box-sizing: border-box; /* 余白や枠線を幅の計算に含めてレイアウト崩れを防止 */
     }
 
     body {
@@ -17,27 +20,29 @@
       margin: 0;
       padding: 6px;
       color: #f1f5f9;
-      background: transparent;
+      background: transparent; /* iframe親ページの背景を活かすため透過 */
     }
 
-    /* 全体を包む半透明パネル（写真背景・黒背景どちらでもクッキリ見やすくする） */
+    /* 全体を包む半透明ダークパネル（写真背景でも黒背景でも文字をくっきりさせる） */
     .main-wrapper {
-      background: rgba(15, 20, 28, 0.84);
+      background: rgba(15, 20, 28, 0.86);
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 8px;
       padding: clamp(10px, 3vw, 18px);
       width: 100%;
     }
 
-    /* フレキシブルなナビゲーションボタン */
+    /* =========================================
+       上部ナビゲーションボタン（Previous / Next / Today）
+    ========================================= */
     .nav-buttons {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: wrap; /* 画面が極端に狭い場合は自動で折り返す */
       gap: 6px;
       margin-bottom: 14px;
     }
     .nav-buttons button {
-      flex: 1 1 60px;
+      flex: 1 1 60px; /* 幅に合わせて自動伸縮 */
       max-width: 90px;
       height: 30px;
       font-size: 11px;
@@ -52,10 +57,12 @@
       transition: background-color 0.2s;
     }
     .nav-buttons button:hover {
-      background-color: rgba(255, 255, 255, 0.22);
+      background-color: rgba(255, 255, 255, 0.24);
     }
 
-    /* ニュース表示エリア */
+    /* =========================================
+       ニュース一覧表示エリア
+    ========================================= */
     .box1 {
       width: 100%;
     }
@@ -63,7 +70,7 @@
       font-size: 1.15em;
       margin: 0 0 10px 0;
       padding-left: 10px;
-      border-left: 4px solid #facc15; /* タイガースカラーのアクセント */
+      border-left: 4px solid #facc15; /* タイガースカラーの黄色アクセント */
       color: #ffffff;
       line-height: 1.3;
     }
@@ -102,95 +109,183 @@
       color: #c4b5fd;
     }
 
-    /* ローディング・空表示エリア */
+    /* =========================================
+       読み込み中・記事なし（準備中）エリア
+    ========================================= */
     #loading-msg {
       padding: 2em 0;
       text-align: center;
       color: #cbd5e1;
     }
+
     #empty-view {
       display: none;
       text-align: center;
-      font-family: "メイリオ", sans-serif;
-      font-size: 12px;
-      color: #333;
     }
-    .empty-container {
-      width: 100%;
-      max-width: 480px;
-      margin: 0 auto;
-      padding: clamp(14px, 4vw, 24px);
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      background: #fff;
+
+    /* 記事なしメッセージボックス（ダークテーマに統一） */
+    .empty-message-box {
+      padding: 14px 10px;
+      margin-bottom: 16px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
-    .empty-container h1 {
-      font-size: 1.15em;
-      margin: 0 0 0.5em 0;
-      color: #222;
+    .empty-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: bold;
+      color: #1e293b;
+      background-color: #facc15;
+      padding: 2px 10px;
+      border-radius: 99px;
+      margin-bottom: 8px;
     }
-    .empty-container p {
-      margin: 0.4em 0 1em 0;
-      line-height: 1.5;
+    .empty-message-box h1 {
+      font-size: 1.1em;
+      margin: 0 0 6px 0;
+      color: #ffffff;
     }
     .datetime {
       font-weight: bold;
-      color: #555;
-      margin-bottom: 1em;
+      color: #93c5fd;
+      margin-bottom: 8px;
+      font-size: 0.95em;
     }
-    .retry-btn {
-      font-family: "メイリオ", sans-serif;
+    .empty-desc {
+      margin: 0 0 14px 0;
+      color: #cbd5e1;
+      font-size: 0.9em;
+      line-height: 1.5;
+    }
+
+    /* 再読み込み・前日へボタン */
+    .empty-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .action-btn {
       font-size: 12px;
-      padding: 0.6em 2em;
+      padding: 7px 14px;
       border-radius: 5px;
-      border: 1px solid #555;
-      background: #f0f0f0;
-      color: #333;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
       cursor: pointer;
       transition: all 0.2s;
     }
-    .retry-btn:hover {
-      background: #ddd;
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .action-btn-primary {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #facc15;
+      font-weight: bold;
+    }
+    .action-btn-primary:hover {
+      background: #fde047;
     }
 
-    /* 広告エリア */
-    .vertical-ad-container {
-      width: 100%;
-      max-width: 300px;
-      margin: 16px auto;
-      padding: 0;
-      border: 1px solid #eee;
-      background-color: #fff;
+    /* =========================================
+       広告セクション（カード型・5秒ランダム切替）
+    ========================================= */
+    .ad-section {
+      display: none; /* 広告が読み込めた時だけJSで表示する */
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
     }
+
+    /* 広告ヘッダー（PRラベルと手動切替リンク） */
+    .ad-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .ad-refresh-link {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .ad-refresh-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* 広告を並べるグリッド（狭い幅＝縦1列、広い幅＝横並びタイル） */
+    .ad-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* 個々の広告カード（白背景バナーやテキスト広告が見やすいよう白ベース） */
     .ad-item {
-      padding: 12px 8px;
+      flex: 1 1 160px;
+      max-width: 260px;
+      min-height: 76px;
+      padding: 10px;
+      background-color: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
       text-align: center;
-      border-bottom: 1px dashed #ccc;
       overflow: hidden;
-    }
-    .ad-item:last-child {
-      border-bottom: none;
+      animation: adFadeIn 0.4s ease; /* 切替時にふわっと表示 */
     }
     .ad-item img {
       max-width: 100%;
       height: auto;
+      vertical-align: middle;
     }
     .ad-item a {
-      font-size: 1em;
-      line-height: 1.5;
-      display: inline-block;
+      font-size: 12px;
+      line-height: 1.4;
       color: #1a5fb4;
       text-decoration: underline;
+      word-break: break-word;
     }
+    .ad-item a:hover {
+      color: #0d3c75;
+    }
+    /* A8ネット等の計測用1x1ドット画像を非表示にして崩れを防ぐ */
     .ad-item img[width="1"][height="1"] {
       display: none;
+    }
+
+    /* 広告切り替わり時のフェードインアニメーション */
+    @keyframes adFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
 
 <body>
   <div class="main-wrapper">
-    <!-- ナビゲーション -->
+    <!-- 上部ナビゲーションボタン -->
     <div class="nav-buttons">
       <button onclick="changeDay(-1)">Previous</button>
       <button onclick="changeDay(1)">Next</button>
@@ -208,95 +303,109 @@
 
     <!-- 記事がない時の表示エリア -->
     <div id="empty-view">
-      <div class="empty-container">
-        <h1>この日の記事はまだ投稿されていません。</h1>
+      <div class="empty-message-box">
+        <span class="empty-badge">準備中</span>
+        <h1>この日の記事はまだ投稿されていません</h1>
         <div id="target-date-text" class="datetime"></div>
-        <p>記事が公開され次第、自動で反映されます。</p>
-        <p>しばらく時間をおいて再度アクセスしてください。</p>
-
-        <div class="vertical-ad-container">
-          <div class="ad-item">
-            <a href="https://px.a8.net/svt/ejp?a8mat=3NH2N5+1MCI2A+1WP2+674EP" rel="nofollow" target="_blank">
-              <img border="0" width="120" height="60" alt="" src="https://www27.a8.net/svt/bgt?aid=220826273098&wid=001&eno=01&mid=s00000008903001041000&mc=1">
-            </a>
-            <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=3NH2N5+1MCI2A+1WP2+674EP" alt="">
-          </div>
-
-          <div class="ad-item">
-            <a href="https://px.a8.net/svt/ejp?a8mat=45IHGZ+9DKSS2+47AY+61Z82" rel="nofollow" target="_blank">
-              競馬予想なら！<b>競馬最強の法則WEB</b>
-            </a>
-            <img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=45IHGZ+9DKSS2+47AY+61Z82" alt="">
-          </div>
-
-          <div class="ad-item">
-            <a href="https://px.a8.net/svt/ejp?a8mat=45IED9+490F8Y+ONS+TTTEP" rel="nofollow" target="_blank">
-              <img border="0" width="120" height="60" alt="" src="https://www28.a8.net/svt/bgt?aid=251121213257&wid=001&eno=01&mid=s00000003196005010000&mc=1">
-            </a>
-            <img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=45IED9+490F8Y+ONS+TTTEP" alt="">
-          </div>
+        <p class="empty-desc">
+          記事が公開され次第、自動で反映されます。<br>
+          しばらく時間をおいて再度アクセスしてください。
+        </p>
+        <div class="empty-actions">
+          <button class="action-btn action-btn-primary" onclick="loadNews()">再読み込み</button>
+          <button class="action-btn" onclick="changeDay(-1)">◀ 前日の記事を見る</button>
         </div>
+      </div>
 
-        <button class="retry-btn" onclick="loadNews()">再読み込み</button>
+      <!-- 外部ファイル(ads/ads.html)から読み込むランダム広告エリア -->
+      <div id="ad-section" class="ad-section">
+        <div class="ad-header">
+          <span id="ad-status-label">PR・おすすめ情報（5秒ごとに切替）</span>
+          <button class="ad-refresh-link" onclick="rotateAdsNow()">別の広告を見る ↻</button>
+        </div>
+        <div id="ad-grid" class="ad-grid"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const pad = (n) => String(n).padStart(2, '0');
+    // =========================================================================
+    // 1. 設定項目（ここを変えれば表示個数や切り替え秒数を簡単に変更できます）
+    // =========================================================================
+    const MAX_ADS_DISPLAY = 5;           // 画面に一度に表示する広告の最大数
+    const AD_ROTATE_MS    = 5000;        // 広告を切り替える間隔（5000ミリ秒 = 5秒）
+    const ADS_FILE_PATH   = "ads/ads.html"; // 広告一覧を保存している別ファイルの場所
+
+    // =========================================================================
+    // 2. 日付管理用の変数・補助関数
+    // =========================================================================
+    const pad = (n) => String(n).padStart(2, '0'); // 1桁の数字を「01」のように2桁にする
     const dayNames = ["日", "月", "火", "水", "木", "金", "土"];
+    let currentDate = new Date(); // 現在表示している日付（初期値はアクセス当日）
 
-    let currentDate = new Date();
-
+    // 前日・翌日へ移動する
     const changeDay = (offset) => {
       currentDate.setDate(currentDate.getDate() + offset);
       loadNews();
     };
 
+    // 今日の日付へ戻る
     const goToday = () => {
       currentDate = new Date();
       loadNews();
     };
 
+    // =========================================================================
+    // 3. ニュースデータの読み込みと表示処理
+    // =========================================================================
     const loadNews = async () => {
       const loadingMsg = document.getElementById("loading-msg");
-      const newsView = document.getElementById("news-view");
-      const emptyView = document.getElementById("empty-view");
+      const newsView   = document.getElementById("news-view");
+      const emptyView  = document.getElementById("empty-view");
+
+      // 画面切り替え前に、動いている広告切り替えタイマーを一旦停止する
+      stopAdRotation();
 
       const yyyy = currentDate.getFullYear();
       const mNum = currentDate.getMonth() + 1;
       const dNum = currentDate.getDate();
-      const mm = pad(mNum);
-      const dd = pad(dNum);
-      const day = dayNames[currentDate.getDay()];
+      const mm   = pad(mNum);
+      const dd   = pad(dNum);
+      const day  = dayNames[currentDate.getDay()];
 
+      // 表示状態をリセットして「確認中」を出す
       loadingMsg.style.display = "block";
-      newsView.style.display = "none";
-      emptyView.style.display = "none";
+      newsView.style.display   = "none";
+      emptyView.style.display  = "none";
 
+      // 月ごとのニュースファイルを取得（キャッシュ防止のため現在時刻パラメータを付与）
       const dataUrl = `data/${yyyy}-${mm}.html?t=${Date.now()}`;
 
       try {
         const res = await fetch(dataUrl, { cache: "no-store" });
         if (!res.ok) {
+          // 月ファイル自体が存在しない場合は記事なし画面へ
           showEmpty(yyyy, mm, dd, day);
           return;
         }
 
         const htmlText = await res.text();
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(htmlText, "text/html");
+        const parser   = new DOMParser();
+        const doc      = parser.parseFromString(htmlText, "text/html");
 
+        // ファイル内の見出し（h3.bar3）をすべてチェックし、対象の日付と一致するものを探す
         const headings = doc.querySelectorAll("h3.bar3");
         let matchedList = null;
 
         for (const h3 of headings) {
           const text = h3.textContent.trim();
+          // 「12月26日」形式、または「2026/12/26」形式の両方に対応
           let match = text.match(/(\d{1,2})月(\d{1,2})日/);
           if (!match) {
             match = text.match(/\d{4}\/(\d{1,2})\/(\d{1,2})/);
           }
 
+          // 月と日が一致したら、そのすぐ下にある <ul> リストを取得する
           if (match && Number(match[1]) === mNum && Number(match[2]) === dNum) {
             let nextEl = h3.nextElementSibling;
             while (nextEl && nextEl.tagName !== "UL") {
@@ -306,6 +415,7 @@
               }
               nextEl = nextEl.nextElementSibling;
             }
+            // リストの中に1件以上の記事(li)が入っていれば有効とする
             if (nextEl && nextEl.querySelector("li")) {
               matchedList = nextEl;
             }
@@ -314,6 +424,7 @@
         }
 
         if (matchedList) {
+          // 一致する記事が見つかった場合 → ニュース一覧を表示
           document.getElementById("news-date-heading").textContent = `${yyyy}/${mm}/${dd}`;
           const container = document.getElementById("news-list-container");
           container.innerHTML = "";
@@ -321,24 +432,143 @@
 
           document.title = `${yyyy}/${mm}/${dd} プロ野球ニュースまとめ`;
           loadingMsg.style.display = "none";
-          newsView.style.display = "block";
+          newsView.style.display   = "block";
         } else {
+          // 該当日の記事がまだ書かれていない場合 → 記事なし画面＆広告を表示
           showEmpty(yyyy, mm, dd, day);
         }
       } catch (e) {
-        console.error("Error loading news:", e);
+        console.error("ニュース読み込みエラー:", e);
         showEmpty(yyyy, mm, dd, day);
       }
     };
 
+    // 記事がない時の画面（準備中＋広告）を表示する
     const showEmpty = (yyyy, mm, dd, day) => {
       document.getElementById("loading-msg").style.display = "none";
-      document.getElementById("news-view").style.display = "none";
+      document.getElementById("news-view").style.display   = "none";
       document.getElementById("target-date-text").textContent = `${yyyy}/${mm}/${dd} (${day})`;
-      document.getElementById("empty-view").style.display = "block";
+      document.getElementById("empty-view").style.display  = "block";
+
+      // 広告の読み込みと5秒ローテーションを開始
+      initAndStartAds();
     };
 
-    window.addEventListener("DOMContentLoaded", loadNews);
+    // =========================================================================
+    // 4. 広告の外部読み込み・最大5個抽出・5秒ランダム入れ替え処理
+    // =========================================================================
+    let adElementsPool = [];   // ads/ads.html から読み込んだ全広告要素の保管配列
+    let isAdsLoaded    = false; // 広告ファイルを読み込み済みかどうかのフラグ
+    let adTimerId      = null;  // 5秒タイマーの管理用ID
+    let isAdPaused     = false; // マウスホバーによる一時停止フラグ
+
+    // 配列をランダムにシャッフルする関数（Fisher-Yates法）
+    const shuffleArray = (array) => {
+      const copy = [...array];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+
+    // 保管している全広告からランダムに最大5個を選んで画面に描画する
+    const renderRandomAds = () => {
+      const adGrid = document.getElementById("ad-grid");
+      if (!adGrid || adElementsPool.length === 0) return;
+
+      // 全広告をランダムに並び替え、先頭から最大 MAX_ADS_DISPLAY(5) 個を取り出す
+      const selectedAds = shuffleArray(adElementsPool).slice(0, MAX_ADS_DISPLAY);
+
+      // 一旦中身を空にして、選んだ広告を順番にセットする
+      adGrid.innerHTML = "";
+      selectedAds.forEach((adEl) => {
+        adGrid.appendChild(adEl);
+      });
+    };
+
+    // 手動ボタン（「別の広告を見る」）が押された時の処理
+    const rotateAdsNow = () => {
+      renderRandomAds();
+      // タイマーをリセットして、押した直後にすぐ切り替わらないようにする
+      startAdTimerOnly();
+    };
+
+    // 5秒ごとのタイマーを開始する
+    const startAdTimerOnly = () => {
+      stopAdRotation();
+      // 広告が2個以上ある場合のみ自動切り替えタイマーを動かす
+      if (adElementsPool.length > 1) {
+        adTimerId = setInterval(() => {
+          // ユーザーが広告にマウスを乗せている間は切り替えない（誤クリック防止）
+          if (!isAdPaused) {
+            renderRandomAds();
+          }
+        }, AD_ROTATE_MS);
+      }
+    };
+
+    // 広告の切り替えタイマーを停止する
+    const stopAdRotation = () => {
+      if (adTimerId !== null) {
+        clearInterval(adTimerId);
+        adTimerId = null;
+      }
+    };
+
+    // 広告ファイル(ads/ads.html)を読み込んで表示を開始する
+    const initAndStartAds = async () => {
+      const adSection = document.getElementById("ad-section");
+
+      // 初回表示時のみ外部ファイルから広告データを取得する
+      if (!isAdsLoaded) {
+        try {
+          const res = await fetch(`${ADS_FILE_PATH}?t=${Date.now()}`, { cache: "no-store" });
+          if (res.ok) {
+            const htmlText = await res.text();
+            const parser   = new DOMParser();
+            const doc      = parser.parseFromString(htmlText, "text/html");
+
+            // .ad-item 要素をすべて取得して配列に保存（DOM要素として再利用することで画像のチラつきを防ぐ）
+            const items = doc.querySelectorAll(".ad-item");
+            adElementsPool = Array.from(items).map((el) => document.importNode(el, true));
+          }
+        } catch (e) {
+          console.error("広告ファイルの読み込みエラー:", e);
+        }
+        isAdsLoaded = true;
+      }
+
+      // 広告が1つ以上あれば広告セクションを表示し、ローテーションを開始
+      if (adElementsPool.length > 0) {
+        adSection.style.display = "block";
+        renderRandomAds();
+        startAdTimerOnly();
+      } else {
+        adSection.style.display = "none";
+      }
+    };
+
+    // =========================================================================
+    // 5. 初期化イベント（ページ読み込み完了時の処理）
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      // 広告エリアにマウスが乗った時は自動切り替えを一時停止し、離れたら再開する
+      const adSection = document.getElementById("ad-section");
+      const adLabel   = document.getElementById("ad-status-label");
+
+      adSection.addEventListener("mouseenter", () => {
+        isAdPaused = true;
+        adLabel.textContent = "PR・おすすめ情報（選択中は一時停止中）";
+      });
+      adSection.addEventListener("mouseleave", () => {
+        isAdPaused = false;
+        adLabel.textContent = "PR・おすすめ情報（5秒ごとに切替）";
+      });
+
+      // 今日のニュースを読み込む
+      loadNews();
+    });
   </script>
 </body>
 </html>
