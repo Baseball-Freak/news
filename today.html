@@ -3,114 +3,318 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Today’s Baseball Freak News</title>
+  <title>Baseball Freak - Today’s News</title>
 
   <style>
     body {
-      /* メイリオは視認性が高く、背景に左右されにくいフォントです */
       font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
       font-size: 10pt;
       line-height: 1.6;
       padding: 2em;
-      text-align: center;
-      /* #333は白背景で目に優しく、黒背景でも沈み込みません */
-      color: #333;
       margin: 0;
+      position: relative;
+      color: #ddd;
     }
 
-    /* リンクの色調整（ここが重要です） */
-    a {
-      /* 明るい・暗い両方の背景で視認性が高い、少し明るめの紺色 */
-      color: #1a5fb4;
+    /* 上部ナビゲーションボタン */
+    .nav-buttons {
+      position: absolute;
+      top: 1em;
+      left: 1em;
+      display: flex;
+      flex-direction: row;
+      gap: 0.5em;
+    }
+    .nav-buttons button {
+      width: 80px;
+      height: 30px;
+      font-size: 0.7em;
+      padding: 0;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background-color: #333;
+      color: #eee;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .nav-buttons button:hover {
+      background-color: #555;
+    }
+
+    /* ニュース表示エリア */
+    .box1 {
+      margin-left: -1em;
+      margin-top: 3em;
+    }
+    h3.bar3 {
+      font-size: 1.2em;
+      margin-left: 1em;
+      color: #eee;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+    }
+    .nb-list {
+      list-style-type: disc;
+      margin-left: 2em;
+    }
+    .nb-list li {
+      margin-bottom: 0.5em;
+    }
+    .box1 a {
+      color: #3b82f6;
       text-decoration: underline;
       transition: color 0.2s;
     }
-
-    a:hover {
-      color: #000; /* マウスを乗せた時に少し濃くして反応を伝える */
+    .box1 a:hover {
+      color: #fff;
+      text-decoration: none;
+    }
+    .box1 a:visited {
+      color: #a78bfa;
     }
 
-    h2 {
-      font-size: 1.4em;
-      margin-bottom: 1em;
+    /* ローディング・空表示エリア（元のblank.htmlを統合） */
+    #loading-msg {
+      margin-top: 4em;
+      text-align: center;
+      color: #aaa;
+    }
+    #empty-view {
+      display: none;
+      margin-top: 3.5em;
+      text-align: center;
+      font-family: "メイリオ", sans-serif;
+      font-size: 9pt;
+      color: #333;
+    }
+    .empty-container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 2em;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+    }
+    .empty-container h1 {
+      font-size: 1.2em;
+      margin-bottom: 0.5em;
       color: #222;
     }
-
-    #status {
-      margin-top: 2em;
+    .empty-container p {
+      margin: 0.5em 0 1.5em 0;
+      line-height: 1.5;
+    }
+    .datetime {
       font-weight: bold;
-      /* 補助テキストは少しだけ薄く */
-      color: #444;
+      color: #555;
+      margin-bottom: 1em;
+    }
+    .retry-btn {
+      font-family: "メイリオ", sans-serif;
+      font-size: 9pt;
+      padding: 0.6em 2em;
+      border-radius: 5px;
+      border: 1px solid #555;
+      background: #f0f0f0;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .retry-btn:hover {
+      background: #ddd;
     }
 
-    #loading {
-      font-size: 10pt;
-      color: #666;
-      margin-top: 1em;
-    }
-
-    /* 記事リストがある場合のスタイル（埋め込み先用） */
-    .nb-list {
-      list-style: none;
+    /* 広告エリア */
+    .vertical-ad-container {
+      max-width: 300px;
+      margin: 20px auto;
       padding: 0;
-      text-align: left;
+      border: 1px solid #eee;
+      background-color: #fff;
+    }
+    .ad-item {
+      padding: 15px 10px;
+      text-align: center;
+      border-bottom: 1px dashed #ccc;
+      overflow: hidden;
+    }
+    .ad-item:last-child {
+      border-bottom: none;
+    }
+    .ad-item a {
+      font-size: 1.1em;
+      line-height: 1.5;
       display: inline-block;
-      max-width: 600px;
+      color: #1a5fb4;
     }
-
-    .nb-list li {
-      margin-bottom: 0.8em;
-      padding-left: 1.2em;
-      position: relative;
-    }
-
-    .nb-list li::before {
-      content: "●";
-      position: absolute;
-      left: 0;
-      color: #666;
-      font-size: 0.8em;
+    .ad-item img[width="1"][height="1"] {
+      display: none;
     }
   </style>
-
-  <script>
-    // --- 自動リダイレクトスクリプト ---
-    window.onload = async () => {
-      const status = document.getElementById("status");
-      const loading = document.getElementById("loading");
-
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-
-      // yyyy/mm-dd.html 形式を構築
-      const folder = `${yyyy}`;
-      const file = `${mm}-${dd}.html`;
-      const targetURL = `${folder}/${file}`;
-
-      status.textContent = `Checking for today’s article: ${targetURL}`;
-
-      try {
-        const res = await fetch(targetURL, { method: "HEAD" });
-        if (res.ok) {
-          loading.textContent = "記事を読み込んでいます...";
-          setTimeout(() => (location.href = targetURL), 1000);
-        } else {
-          loading.textContent = "本日の記事はまだ準備中です。";
-          setTimeout(() => (location.href = "blank.html"), 1500);
-        }
-      } catch (e) {
-        loading.textContent = "通信エラーが発生しました。";
-        setTimeout(() => (location.href = "blank.html"), 1500);
-      }
-    };
-  </script>
 </head>
 
 <body>
-  <h2>Baseball Freak - Today’s News</h2>
-  <div id="status">記事を確認しています...</div>
-  <div id="loading"></div>
+  <!-- ナビゲーション（常に上部に表示） -->
+  <div class="nav-buttons">
+    <button onclick="changeDay(-1)">Previous</button>
+    <button onclick="changeDay(1)">Next</button>
+    <button onclick="goToday()">Today</button>
+  </div>
+
+  <!-- 読み込み中メッセージ -->
+  <div id="loading-msg">記事を確認しています...</div>
+
+  <!-- ニュース表示エリア -->
+  <div id="news-view" class="box1" style="display: none;">
+    <h3 id="news-date-heading" class="bar3"></h3>
+    <div id="news-list-container"></div>
+  </div>
+
+  <!-- 記事がない時の表示エリア（旧blank.html） -->
+  <div id="empty-view">
+    <div class="empty-container">
+      <h1>この日の記事はまだ投稿されていません。</h1>
+      <div id="target-date-text" class="datetime"></div>
+      <p>記事が公開され次第、自動で反映されます。</p>
+      <p>しばらく時間をおいて再度アクセスしてください。</p>
+
+      <div class="vertical-ad-container">
+        <div class="ad-item">
+          <a href="https://px.a8.net/svt/ejp?a8mat=3NH2N5+1MCI2A+1WP2+674EP" rel="nofollow" target="_blank">
+            <img border="0" width="120" height="60" alt="" src="https://www27.a8.net/svt/bgt?aid=220826273098&wid=001&eno=01&mid=s00000008903001041000&mc=1">
+          </a>
+          <img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=3NH2N5+1MCI2A+1WP2+674EP" alt="">
+        </div>
+
+        <div class="ad-item">
+          <a href="https://px.a8.net/svt/ejp?a8mat=45IHGZ+9DKSS2+47AY+61Z82" rel="nofollow" target="_blank">
+            競馬予想なら！<b>競馬最強の法則WEB</b>
+          </a>
+          <img border="0" width="1" height="1" src="https://www15.a8.net/0.gif?a8mat=45IHGZ+9DKSS2+47AY+61Z82" alt="">
+        </div>
+
+        <div class="ad-item">
+          <a href="https://px.a8.net/svt/ejp?a8mat=45IED9+490F8Y+ONS+TTTEP" rel="nofollow" target="_blank">
+            <img border="0" width="120" height="60" alt="" src="https://www28.a8.net/svt/bgt?aid=251121213257&wid=001&eno=01&mid=s00000003196005010000&mc=1">
+          </a>
+          <img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=45IED9+490F8Y+ONS+TTTEP" alt="">
+        </div>
+      </div>
+
+      <button class="retry-btn" onclick="loadNews()">再読み込み</button>
+    </div>
+  </div>
+
+  <script>
+    const pad = (n) => String(n).padStart(2, '0');
+    const dayNames = ["日", "月", "火", "水", "木", "金", "土"];
+
+    // 現在表示対象としている日付（初期値は今日）
+    let currentDate = new Date();
+
+    // 前日・翌日へ切り替え
+    const changeDay = (offset) => {
+      currentDate.setDate(currentDate.getDate() + offset);
+      loadNews();
+    };
+
+    // 今日へ戻る
+    const goToday = () => {
+      currentDate = new Date();
+      loadNews();
+    };
+
+    // ニュースデータの取得と表示
+    const loadNews = async () => {
+      const loadingMsg = document.getElementById("loading-msg");
+      const newsView = document.getElementById("news-view");
+      const emptyView = document.getElementById("empty-view");
+
+      const yyyy = currentDate.getFullYear();
+      const mNum = currentDate.getMonth() + 1;
+      const dNum = currentDate.getDate();
+      const mm = pad(mNum);
+      const dd = pad(dNum);
+      const day = dayNames[currentDate.getDay()];
+
+      // 表示をリセット
+      loadingMsg.style.display = "block";
+      newsView.style.display = "none";
+      emptyView.style.display = "none";
+
+      // キャッシュ回避用のパラメータを付けて月別ファイルを取得
+      const dataUrl = `data/${yyyy}-${mm}.html?t=${Date.now()}`;
+
+      try {
+        const res = await fetch(dataUrl, { cache: "no-store" });
+        if (!res.ok) {
+          showEmpty(yyyy, mm, dd, day);
+          return;
+        }
+
+        const htmlText = await res.text();
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlText, "text/html");
+
+        // ファイル内から「対象の日付」の見出し（h3.bar3）を探す
+        const headings = doc.querySelectorAll("h3.bar3");
+        let matchedList = null;
+
+        for (const h3 of headings) {
+          const text = h3.textContent.trim();
+          // 「12月26日」または「2026/12/26」の両形式に対応
+          let match = text.match(/(\d{1,2})月(\d{1,2})日/);
+          if (!match) {
+            match = text.match(/\d{4}\/(\d{1,2})\/(\d{1,2})/);
+          }
+
+          if (match && Number(match[1]) === mNum && Number(match[2]) === dNum) {
+            // 見つかった見出しの直後にある ul.nb-list を探す
+            let nextEl = h3.nextElementSibling;
+            while (nextEl && nextEl.tagName !== "UL") {
+              if (nextEl.tagName === "H3") {
+                nextEl = null;
+                break;
+              }
+              nextEl = nextEl.nextElementSibling;
+            }
+            // liタグが1つ以上入っていれば有効な記事とみなす
+            if (nextEl && nextEl.querySelector("li")) {
+              matchedList = nextEl;
+            }
+            break;
+          }
+        }
+
+        if (matchedList) {
+          document.getElementById("news-date-heading").textContent = `${yyyy}/${mm}/${dd}`;
+          const container = document.getElementById("news-list-container");
+          container.innerHTML = "";
+          container.appendChild(matchedList);
+
+          document.title = `${yyyy}/${mm}/${dd} プロ野球ニュースまとめ`;
+          loadingMsg.style.display = "none";
+          newsView.style.display = "block";
+        } else {
+          showEmpty(yyyy, mm, dd, day);
+        }
+      } catch (e) {
+        console.error("Error loading news:", e);
+        showEmpty(yyyy, mm, dd, day);
+      }
+    };
+
+    // 記事がない時の表示処理
+    const showEmpty = (yyyy, mm, dd, day) => {
+      document.getElementById("loading-msg").style.display = "none";
+      document.getElementById("news-view").style.display = "none";
+      document.getElementById("target-date-text").textContent = `${yyyy}/${mm}/${dd} (${day})`;
+      document.getElementById("empty-view").style.display = "block";
+    };
+
+    // 初回読み込み
+    window.addEventListener("DOMContentLoaded", loadNews);
+  </script>
 </body>
 </html>
