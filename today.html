@@ -332,8 +332,8 @@
     // =========================================================================
     // 1. 設定項目（ここを変えれば表示個数や切り替え秒数を簡単に変更できます）
     // =========================================================================
-    const MAX_ADS_DISPLAY = 5;           // 画面に一度に表示する広告の最大数
-    const AD_ROTATE_MS    = 5000;        // 広告を切り替える間隔（5000ミリ秒 = 5秒）
+    const MAX_ADS_DISPLAY = 5;              // 画面に一度に表示する広告の最大数
+    const AD_ROTATE_MS    = 5000;           // 広告を切り替える間隔（5000ミリ秒 = 5秒）
     const ADS_FILE_PATH   = "ads/ads.html"; // 広告一覧を保存している別ファイルの場所
 
     // =========================================================================
@@ -529,9 +529,22 @@
             const parser   = new DOMParser();
             const doc      = parser.parseFromString(htmlText, "text/html");
 
-            // .ad-item 要素をすべて取得して配列に保存（DOM要素として再利用することで画像のチラつきを防ぐ）
-            const items = doc.querySelectorAll(".ad-item");
-            adElementsPool = Array.from(items).map((el) => document.importNode(el, true));
+            // .ad-item または .bf-ad-box / .bf-ad-slot をすべて取得する
+            const items = doc.querySelectorAll(".ad-item, .bf-ad-box, .bf-ad-slot");
+
+            adElementsPool = Array.from(items)
+              // 二重取得防止＆中にリンク(<a>タグ)が入っている有効な広告だけを残す（空枠は無視する）
+              .filter((el) => !el.parentElement?.closest(".ad-item, .bf-ad-box, .bf-ad-slot") && el.querySelector("a"))
+              .map((el) => {
+                const imported = document.importNode(el, true);
+                // カード用CSS(.ad-item)の見た目を適用させる
+                imported.classList.add("ad-item");
+                // iframe内ではなく新しいタブで開くよう target="_blank" を自動追加する
+                imported.querySelectorAll("a").forEach((a) => {
+                  a.setAttribute("target", "_blank");
+                });
+                return imported;
+              });
           }
         } catch (e) {
           console.error("広告ファイルの読み込みエラー:", e);
