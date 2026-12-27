@@ -379,7 +379,7 @@
       emptyView.style.display  = "none";
 
       // 月ごとのニュースファイルを取得（キャッシュ防止のため現在時刻パラメータを付与）
-      const dataUrl = `data/${yyyy}-${mm}.html?t=${Date.now()}`;
+  const dataUrl = `data/${yyyy}/${mm}.html?t=${Date.now()}`;
 
       try {
         const res = await fetch(dataUrl, { cache: "no-store" });
