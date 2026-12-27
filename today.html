@@ -229,12 +229,14 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
+      align-items: stretch;
       gap: 10px;
     }
 
     /* 個々の広告カード（白背景バナーやテキスト広告が見やすいよう白ベース） */
     .ad-item {
-      flex: 1 1 160px;
+      flex: 1 1 200px;
+      min-width: 0;
       max-width: 260px;
       min-height: 76px;
       padding: 10px;
@@ -378,8 +380,8 @@
       newsView.style.display   = "none";
       emptyView.style.display  = "none";
 
-      // 月ごとのニュースファイルを取得（キャッシュ防止のため現在時刻パラメータを付与）
-  const dataUrl = `data/${yyyy}/${mm}.html?t=${Date.now()}`;
+      // 年別フォルダ内の月ファイルを取得（例: data/2026/12.html / キャッシュ防止パラメータ付き）
+      const dataUrl = `data/${yyyy}/${mm}.html?t=${Date.now()}`;
 
       try {
         const res = await fetch(dataUrl, { cache: "no-store" });
@@ -390,8 +392,10 @@
         }
 
         const htmlText = await res.text();
+        // 万が一「</ul」のように閉じカッコ「>」が抜けていても自動補完する安全対策
+        const safeHtml = htmlText.replace(/<\/ul(?=\s*<|\s*$)/gi, "</ul>");
         const parser   = new DOMParser();
-        const doc      = parser.parseFromString(htmlText, "text/html");
+        const doc      = parser.parseFromString(safeHtml, "text/html");
 
         // ファイル内の見出し（h3.bar3）をすべてチェックし、対象の日付と一致するものを探す
         const headings = doc.querySelectorAll("h3.bar3");
@@ -415,11 +419,11 @@
               }
               nextEl = nextEl.nextElementSibling;
             }
-            // リストの中に1件以上の記事(li)が入っていれば有効とする
+            // リストの中に1件以上の記事(li)が入っていれば有効とし、探索を終了する
             if (nextEl && nextEl.querySelector("li")) {
               matchedList = nextEl;
+              break;
             }
-            break;
           }
         }
 
@@ -428,7 +432,7 @@
           document.getElementById("news-date-heading").textContent = `${yyyy}/${mm}/${dd}`;
           const container = document.getElementById("news-list-container");
           container.innerHTML = "";
-          container.appendChild(matchedList);
+          container.appendChild(document.importNode(matchedList, true));
 
           document.title = `${yyyy}/${mm}/${dd} プロ野球ニュースまとめ`;
           loadingMsg.style.display = "none";
@@ -445,6 +449,7 @@
 
     // 記事がない時の画面（準備中＋広告）を表示する
     const showEmpty = (yyyy, mm, dd, day) => {
+      document.title = "Baseball Freak - Today’s News";
       document.getElementById("loading-msg").style.display = "none";
       document.getElementById("news-view").style.display   = "none";
       document.getElementById("target-date-text").textContent = `${yyyy}/${mm}/${dd} (${day})`;
@@ -529,21 +534,52 @@
             const parser   = new DOMParser();
             const doc      = parser.parseFromString(htmlText, "text/html");
 
-            // .ad-item または .bf-ad-box / .bf-ad-slot をすべて取得する
-            const items = doc.querySelectorAll(".ad-item, .bf-ad-box, .bf-ad-slot");
+            // <div>で囲った広告も直貼りした広告も漏れなく拾えるよう、有効な<a>タグを直接取得する
+            const links = doc.querySelectorAll("a[href]");
 
-            adElementsPool = Array.from(items)
-              // 二重取得防止＆中にリンク(<a>タグ)が入っている有効な広告だけを残す（空枠は無視する）
-              .filter((el) => !el.parentElement?.closest(".ad-item, .bf-ad-box, .bf-ad-slot") && el.querySelector("a"))
-              .map((el) => {
-                const imported = document.importNode(el, true);
-                // カード用CSS(.ad-item)の見た目を適用させる
-                imported.classList.add("ad-item");
-                // iframe内ではなく新しいタブで開くよう target="_blank" を自動追加する
-                imported.querySelectorAll("a").forEach((a) => {
-                  a.setAttribute("target", "_blank");
-                });
-                return imported;
+            adElementsPool = Array.from(links)
+              // 文字または有効な画像(srcあり)が入っている広告のみ採用（空枠は除外）
+              .filter((a) => {
+                const href = a.getAttribute("href")?.trim();
+                if (!href || href === "#") return false;
+                const hasText = a.textContent.trim().length > 0;
+                const hasImg  = Boolean(a.querySelector("img[src]:not([src=''])"));
+                return hasText || hasImg;
+              })
+              .map((a) => {
+                // 新しいクリーンなカード要素を作成
+                const card = document.createElement("div");
+                card.className = "ad-item";
+
+                // リンクを複製し、必ず別タブで開くように設定
+                const clonedLink = document.importNode(a, true);
+                clonedLink.setAttribute("target", "_blank");
+                card.appendChild(clonedLink);
+
+                // バナー画像がブロック等で読み込めない場合は代替テキストリンクに切り替える
+                const bannerImg = clonedLink.querySelector("img:not([width='1']):not([height='1'])");
+                if (bannerImg) {
+                  bannerImg.addEventListener("error", () => {
+                    bannerImg.style.display = "none";
+                    if (clonedLink.textContent.trim() === "") {
+                      const altText = bannerImg.getAttribute("alt")?.trim();
+                      const fallbackText = (altText && altText.toLowerCase() !== "ad")
+                        ? altText
+                        : "おすすめ情報を見る ▶";
+                      const span = document.createElement("span");
+                      span.textContent = fallbackText;
+                      clonedLink.appendChild(span);
+                    }
+                  });
+                }
+
+                // 直後に計測用1x1画像がある場合は一緒にカードへ取り込む
+                const nextEl = a.nextElementSibling;
+                if (nextEl && nextEl.tagName === "IMG") {
+                  card.appendChild(document.importNode(nextEl, true));
+                }
+
+                return card;
               });
           }
         } catch (e) {
