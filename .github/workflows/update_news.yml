@@ -1,0 +1,39 @@
+name: Daily Tigers News Updater
+
+on:
+  # 毎日 日本時間 09:00（UTC 00:00）に自動実行
+  schedule:
+    - cron: '0 0 * * *'
+
+  # GitHub画面の「Actions」タブからいつでも手動でテスト実行できるようにする
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+
+      - name: Python をセットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: ニュースを取得してHTMLを更新
+        run: python scripts/fetch_news.py
+
+      - name: 変更があれば自動保存（コミット＆プッシュ）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --staged --quiet; then
+            echo "変更はありませんでした。"
+          else
+            git commit -m "Auto update tigers news"
+            git push
+          fi
