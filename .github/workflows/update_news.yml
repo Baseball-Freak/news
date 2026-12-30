@@ -1,11 +1,12 @@
 name: Daily Tigers News Updater
 
 on:
-  # 毎日 日本時間 09:00（UTC 00:00）に自動実行
+  # 日本時間 07:32〜14:52 の間、約20分おきに定期実行（混雑する00分・30分を回避）
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '32,52 22 * * *'            # 日本時間 07:32, 07:52頃
+    - cron: '12,32,52 23,0,1,2,3,4,5 * * *' # 日本時間 08:12 〜 14:52頃（20分おき）
 
-  # GitHub画面の「Actions」タブからいつでも手動でテスト実行できるようにする
+  # 手動実行ボタン（手動で押した時は登録済みでも最新記事に更新）
   workflow_dispatch:
 
 permissions:
@@ -24,6 +25,8 @@ jobs:
           python-version: '3.11'
 
       - name: ニュースを取得してHTMLを更新
+        env:
+          FORCE_UPDATE: ${{ github.event_name == 'workflow_dispatch' }}
         run: python scripts/fetch_news.py
 
       - name: 変更があれば自動保存（コミット＆プッシュ）
