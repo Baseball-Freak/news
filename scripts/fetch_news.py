@@ -32,16 +32,40 @@ def main():
     now = datetime.now(jst)
     yyyy = now.strftime("%Y")
     mm = now.strftime("%m")
+    dd = now.strftime("%d")
     m_int = now.month
     d_int = now.day
 
-    print(f"実行日時 (JST): {now.strftime('%Y/%m/%d %H:%M:%S')}")
+    # 手動実行(Run workflow)の時だけ True になる
+    force_update = os.environ.get("FORCE_UPDATE", "").lower() == "true"
+
+    print(f"実行日時 (JST): {now.strftime('%Y/%m/%d %H:%M:%S')} (強制更新: {force_update})")
+
+    target_dir = os.path.join("data", yyyy)
+    target_file = os.path.join(target_dir, f"{mm}.html")
+
+    existing_content = ""
+    if os.path.exists(target_file):
+        with open(target_file, "r", encoding="utf-8") as f:
+            existing_content = f.read()
+
+    # 日付検索用の正規表現パターン（例: 12月30日 または 2026/12/30）
+    date_pattern = rf"(?<!\d)0?{m_int}月\s*0?{d_int}日"
+    existing_same_day = re.compile(
+        rf"<h3\b[^>]*class=['\"][^'\"]*bar3[^'\"]*['\"][^>]*>(?:(?!</h3>).)*?(?:{date_pattern}|{yyyy}/{mm}/{dd})(?:(?!</h3>).)*?</h3>\s*<ul\b[^>]*class=['\"][^'\"]*nb-list[^'\"]*['\"][^>]*>.*?</ul>",
+        re.IGNORECASE | re.DOTALL,
+    )
+
+    # 定期実行時、すでに今日の記事(<li>あり)が登録済みなら、元サイトへアクセスせず即終了する
+    existing_match = existing_same_day.search(existing_content) if existing_content else None
+    if existing_match and "<li" in existing_match.group(0).lower() and not force_update:
+        print(f"本日（{m_int}月{d_int}日）の記事はすでに登録済みのため、チェックをスキップして終了します。")
+        return
 
     # 1. ニュース元ページを取得
     html = fetch_html(SOURCE_URL)
 
-    # 2. 本日の日付（例: 12月29日）に一致する <h3 class='bar3'>...</h3> と <ul class="nb-list">...</ul> を抽出
-    date_pattern = rf"(?<!\d)0?{m_int}月\s*0?{d_int}日"
+    # 2. 本日の日付に一致する <h3 class='bar3'>...</h3> と <ul class="nb-list">...</ul> を抽出
     block_pattern = re.compile(
         rf"(<h3\b[^>]*class=['\"][^'\"]*bar3[^'\"]*['\"][^>]*>(?:(?!</h3>).)*?{date_pattern}(?:(?!</h3>).)*?</h3>\s*<ul\b[^>]*class=['\"][^'\"]*nb-list[^'\"]*['\"][^>]*>.*?</ul>)",
         re.IGNORECASE | re.DOTALL,
@@ -49,7 +73,7 @@ def main():
 
     match = block_pattern.search(html)
     if not match:
-        print(f"本日（{m_int}月{d_int}日）の記事はまだ見つかりませんでした。")
+        print(f"本日（{m_int}月{d_int}日）の記事はまだ公開されていません。次回チェックまで待機します。")
         return
 
     today_block = match.group(1).strip()
@@ -57,23 +81,11 @@ def main():
         print("記事項目(<li>)が空のためスキップします。")
         return
 
-    # 3. 保存先パス（例: data/2026/12.html、翌月は data/2027/01.html）
-    target_dir = os.path.join("data", yyyy)
-    target_file = os.path.join(target_dir, f"{mm}.html")
+    # 3. 保存先フォルダ作成＆ファイル書き込み
     os.makedirs(target_dir, exist_ok=True)
 
-    existing_content = ""
-    if os.path.exists(target_file):
-        with open(target_file, "r", encoding="utf-8") as f:
-            existing_content = f.read()
-
-    # 4. すでに同日分があれば最新に更新、無ければ先頭へ追加
     if existing_content.strip():
-        existing_same_day = re.compile(
-            rf"<h3\b[^>]*class=['\"][^'\"]*bar3[^'\"]*['\"][^>]*>(?:(?!</h3>).)*?(?:{date_pattern}|{yyyy}/{mm}/{now.strftime('%d')})(?:(?!</h3>).)*?</h3>\s*<ul\b[^>]*class=['\"][^'\"]*nb-list[^'\"]*['\"][^>]*>.*?</ul>",
-            re.IGNORECASE | re.DOTALL,
-        )
-        if existing_same_day.search(existing_content):
+        if existing_match:
             new_content = existing_same_day.sub(lambda _: today_block, existing_content, count=1)
             print(f"{target_file} の本日分を最新記事で更新しました。")
         else:
